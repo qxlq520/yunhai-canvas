@@ -110,7 +110,7 @@ def export_bytes(model_id: str) -> tuple[bytes, str, dict]:
     manifest: dict[str, Any] = {
         "schema": SCHEMA,
         "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "generator": {"app": "听音", "note": "应用包：门面 + 参数 + 工作流 + 契约 + 封面 + 依赖声明"},
+        "generator": {"app": "云海", "note": "应用包：门面 + 参数 + 工作流 + 契约 + 封面 + 依赖声明"},
         "app": portable,
         "workflow": "workflow.json",
         "contract": "contract.json" if contract else "",
@@ -135,12 +135,12 @@ def export_bytes(model_id: str) -> tuple[bytes, str, dict]:
 def _readme(model: dict, manifest: dict) -> str:
     label = str(model.get("label") or model.get("id") or "")
     return (
-        f"{label} —— 听音应用包\n"
+        f"{label} —— 云海应用包\n"
         "\n"
         "这个文件里装的是一个配好的 AI 应用：界面说明、可调参数、素材槽、\n"
         "它用的 ComfyUI 工作流、参数落在哪个节点（契约），以及一张效果示例图。\n"
         "\n"
-        "怎么用：打开听音 →「AI 应用」→「导入应用」，选这个文件即可。\n"
+        "怎么用：打开云海 →「AI 应用」→「导入应用」，选这个文件即可。\n"
         "导入后参数与你打包时看到的一致，不需要再导入工作流、也不需要重新配。\n"
         "\n"
         f"格式：{manifest.get('schema')}\n"

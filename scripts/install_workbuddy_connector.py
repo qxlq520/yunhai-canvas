@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把「听音画布」装进 WorkBuddy 的自定义连接器（MCP stdio）。
+"""把「云海画布」装进 WorkBuddy 的自定义连接器（MCP stdio）。
 
 为什么要这个脚本而不是让用户手填：`mcp.json` 里要写**本机真实路径**（仓库位置 +
 解释器位置），不同人装在不同盘符，抄模板必然抄错。这个脚本读当前仓库位置生成配置，
@@ -102,7 +102,7 @@ def merge(path: Path) -> tuple[dict, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="安装/更新听音画布 WorkBuddy 连接器")
+    parser = argparse.ArgumentParser(description="安装/更新云海画布 WorkBuddy 连接器")
     parser.add_argument("--print", action="store_true", help="只打印配置，不写文件")
     parser.add_argument("--target", default="", help="mcp.json 路径（默认 ~/.workbuddy/mcp.json）")
     args = parser.parse_args(argv)

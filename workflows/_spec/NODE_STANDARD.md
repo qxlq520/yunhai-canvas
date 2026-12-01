@@ -30,7 +30,7 @@
   "format": "storyboard-canvas",      // 或 "infinite-canvas"（前端导出用这个名字）
   "version": 2,
   "exported_at": 1763000000000,
-  "generator": { "app": "tingyin-canvas", "surface": "h3" },
+  "generator": { "app": "yunhai-canvas", "surface": "h3" },
   "nodeTypes": [ /* 非内置节点类型，见第 6 节 */ ],
   "canvas": { "title": "...", "icon": "🎬", "viewport": {...}, "settings": {...} },
   "nodes": [ ... ],

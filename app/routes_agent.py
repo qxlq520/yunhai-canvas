@@ -39,6 +39,8 @@ from . import agent_threads
 from . import agent_vision
 from . import canvas_store
 from . import comfy, diag, error_hints, tasks as task_store
+from . import skill_executor
+from .skill_executor import SkillError
 
 router = APIRouter(tags=["agents"])
 
@@ -358,6 +360,68 @@ def _with_pipelines(context: str) -> str:
     return (context + "\n\n" + doc).strip() if context else doc
 
 
+def _with_named_skills(context: str, message: str, skill_ids: Any = None) -> str:
+    """用户点名 / 前端挂载了某些技能时，把它们的完整配方注入上下文。
+
+    `context_doc` 现在只列技能名与一句说明（技能太多时正文不能全塞进系统提示）。
+    但用户说「用 h3-storyboard 把这段剧本拆成分镜」、或在助手栏挂了某个技能时，
+    模型需要真正的配方正文，所以在这里补（显式挂载最多 3 条 + 文本点名最多 2 条，
+    避免一次塞爆）。显式挂载优先：前端选择器给的是权威 id，不做模糊匹配。
+    """
+    wanted: list[str] = []
+    if isinstance(skill_ids, list):
+        wanted.extend(str(x).strip() for x in skill_ids if str(x).strip())
+    text = str(message or "")
+    if not wanted and (not text or len(text) > 4000):
+        return context
+    try:
+        data = agent_pipelines.load()
+    except Exception as exc:  # noqa: BLE001 - 读配置失败不该挡住聊天
+        diag.note("agents.named_skills", exc)
+        return context
+    rows = [row for row in (data.get("skills") or []) if isinstance(row, dict)]
+    picked: list[tuple[dict[str, Any], str]] = []
+    seen: set[str] = set()
+    for want in wanted[:3]:
+        # 前端从 /api/agents/skills 拿的是注册表 id（skill.pipe-xxx），
+        # 存库里的裸 id 是 xxx；两种写法都认。
+        bare = want[len(skill_executor.SKILL_PREFIX):] if want.startswith(
+            skill_executor.SKILL_PREFIX) else want
+        if bare.startswith("pipe-"):
+            bare = bare[5:]
+        for row in rows:
+            sid = str(row.get("id") or "").strip()
+            if sid and sid in (want, bare, skill_executor.SKILL_PREFIX + sid) and sid not in seen:
+                picked.append((row, "用户挂载"))
+                seen.add(sid)
+                break
+    if text and len(text) <= 4000:
+        named = 0
+        for row in rows:
+            if named >= 2:
+                break
+            name = str(row.get("name") or "").strip()
+            sid = str(row.get("id") or "").strip()
+            if sid in seen:
+                continue
+            if (name and name in text) or (sid and sid in text):
+                picked.append((row, "用户点名"))
+                seen.add(sid)
+                named += 1
+    if not picked:
+        return context
+    blocks: list[str] = []
+    for row, source in picked:
+        body = str(row.get("prompt") or "").strip()[:agent_pipelines.SKILL_IN_CONTEXT]
+        if not body:
+            continue
+        blocks.append("【技能配方 · " + str(row.get("name") or row.get("id"))[
+            :40] + "（" + source + "，按这份执行）】\n" + body)
+    if not blocks:
+        return context
+    return (context + "\n\n" + "\n\n".join(blocks)).strip() if context else "\n\n".join(blocks)
+
+
 def _has_images(attachments: Any) -> bool:
     """本轮附件里有没有图片（决定要不要提示「模型看不了图」）。
 
@@ -663,6 +727,11 @@ async def chat(payload: dict = Body(default={})):
     ctx = _with_tool_protocol(str(payload.get("context") or ""), canvas_id)
     # 流程配置要读盘：放线程池，别在 async 里做同步 IO（R7）。
     ctx = await asyncio.to_thread(_with_pipelines, ctx)
+    # 用户点名了某项技能时补它的完整配方（context_doc 只列名字，正文按需加载）；
+    # 前端技能选择器挂载的 id 走 payload.skills，优先于文本匹配。
+    ctx = await asyncio.to_thread(_with_named_skills, ctx,
+                                  str(payload.get("message") or ""),
+                                  payload.get("skills"))
     stream = _event_stream(agent, text, history, sight["model"],
                            ctx, canvas_id, permission, sight["images"], sight["audios"])
     return StreamingResponse(stream, media_type="text/event-stream",
@@ -685,3 +754,69 @@ def resolve_approval(payload: dict = Body(default={})):
     if not result.get("ok"):
         raise HTTPException(status_code=400, detail=str(result.get("reason") or "审批失败"))
     return {"ok": True, "decision": result["decision"], "tool": result.get("tool", "")}
+
+
+@router.post("/api/agents/skill-call")
+async def skill_call(payload: dict = Body(default={})):
+    """前端直接调用技能：非对话场景（如节点右键「AI 生成图片」），
+    由前端指定 skill_id 与参数，服务端执行后返回结果。
+
+    请求：{"skill_id": "skill.image-gen", "args": {"prompt": "..."},
+           "canvas_id": "...", "agent_id": "..."}
+    返回：{"ok": true, "summary": "...", "data": {...}, "kind": "task"}
+    """
+    canvas_id = str(payload.get("canvas_id") or "")
+    agent_id = str(payload.get("agent_id") or "")
+    agent = agent_store.get_agent(agent_id, raw=True) if agent_id else None
+    if agent is None:
+        rows = agent_store.list_agents()
+        if rows:
+            agent = agent_store.get_agent(str(rows[0].get("id") or ""), raw=True)
+    if agent is None:
+        raise HTTPException(status_code=400, detail="还没有配置可用的助手")
+    skill_id = str(payload.get("skill_id") or "")
+    if not skill_id:
+        raise HTTPException(status_code=400, detail="缺少 skill_id")
+    try:
+        result = await skill_executor.execute(
+            skill_id, payload.get("args") or {}, agent, canvas_id)
+    except SkillError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return result
+
+
+@router.get("/api/agents/skills")
+def list_skills(q: str = "", limit: int = 0):
+    """技能清单（只读）：内置 + 技能库，附带是否可被 Agent 自动调用。
+
+    前端可据此展示「助手可用技能」；`auto=true` 的技能会出现在模型的
+    function calling 清单里，其余只能由用户按名字点名（或走 skill-call）。
+
+    `q` 按 id / 名字 / 说明模糊过滤（技能库可能上百条，前端要能搜）；
+    `limit` 限制返回条数（>0 生效），便于「先看前 N 条」。
+    """
+    keyword = str(q or "").strip().lower()
+    rows = []
+    for sid, skill in skill_executor.register_table().items():
+        if not skill.get("executable"):
+            continue
+        name = str(skill.get("name") or sid)
+        desc = str(skill.get("desc") or "")
+        if keyword and keyword not in f"{sid} {name} {desc}".lower():
+            continue
+        rows.append({
+            "id": sid,
+            "name": name,
+            "desc": desc,
+            "capability": str(skill.get("capability") or ""),
+            "auto": bool(skill.get("auto")),
+            "builtin": bool(skill.get("builtin")),
+            "source": str(skill.get("source") or ""),
+        })
+    rows.sort(key=lambda r: (not r["auto"], r["id"]))
+    auto_count = sum(1 for r in rows if r["auto"])
+    total = len(rows)
+    if limit and limit > 0:
+        rows = rows[:limit]
+    return {"skills": rows, "auto_count": auto_count,
+            "total": total, "query": keyword}

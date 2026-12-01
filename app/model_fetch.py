@@ -2,7 +2,7 @@
 """模型权重下载：按清单里声明的来源下载，落到本机 models 目录。
 
 约定来自 ComfyUI 官方模板——工作流节点的 `properties.models[]` 带
-`name` / `url` / `directory`。听音自己的 UI 工作流也带这三个字段，所以
+`name` / `url` / `directory`。云海自己的 UI 工作流也带这三个字段，所以
 「导入后一键补齐权重」不需要再让用户手填链接。
 
 四条硬规矩

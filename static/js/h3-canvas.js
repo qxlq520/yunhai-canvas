@@ -6727,7 +6727,7 @@ function buildCanvasDocument() {
     version: CANVAS_DOC_VERSION,
     kind: 'h3',
     exported_at: new Date().toISOString(),
-    generator: { app: 'tingyin-canvas', surface: 'h3' },
+    generator: { app: 'yunhai-canvas', surface: 'h3' },
     canvas: {
       title: String(state.title || canvas.title || '未命名画布').trim() || '未命名画布',
       icon: String(canvas.icon || '🎬'),

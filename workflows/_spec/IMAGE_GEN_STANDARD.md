@@ -1,4 +1,4 @@
-# 听音 · 标准生图参数模式（`image-gen-standard/v1`）
+# 云海 · 标准生图参数模式（`image-gen-standard/v1`）
 
 > 机器可读版本见同目录 `image_gen_standard.json`。
 > 本文既是给人看的规范，也是给 AI 助手看的改造指令——按「给 AI 的改造指令」一节执行即可把任意生图工作流接入本标准。

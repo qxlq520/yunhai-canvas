@@ -553,31 +553,30 @@ def context_doc() -> str:
             body = _text(row.get("prompt"), SKILL_IN_CONTEXT)
             lines.append(f"· {row.get('name') or sid}：{body}")
 
-    # 画布提示词框会自动内嵌的技能，助手对话里也得拿到正文：否则同一条配方
-    # 在画布扩写时生效、在助手里说「帮我写提示词」时只剩个名字，用户会以为
-    # 配置没用。按首次出现顺序去重，已挂在步骤上的不重复写。
+    # 画布提示词框会自动内嵌的技能：对话里只报名字与一句说明。
+    # 正文由「技能工具」在模型调用时整段返回（skill_executor 的 guidance），
+    # 系统提示里再塞一遍等于同一份配方每次对话付两遍 token；技能越多越亏。
     auto_rows = [row for row in data["skills"]
                  if row.get("auto") is True and str(row.get("id") or "") not in used]
     if auto_rows:
-        lines.append("【画布自动内嵌的提示词配方（写/改提示词时按这份做）】")
+        lines.append("【可调用的技能（用技能工具或点名时按配方执行；正文在调用时返回）】")
         for row in auto_rows:
             sid = str(row.get("id") or "")
-            body = _text(row.get("prompt"), SKILL_IN_CONTEXT)
-            lines.append(f"· {row.get('name') or sid}：{body}")
+            desc = _text(row.get("desc") or "", 120)
+            lines.append(f"· {row.get('name') or sid}（skill.pipe-{sid}）：{desc}".rstrip("："))
 
-    # 剩下没挂步骤、也没自动内嵌的技能：用户点名时就得按它的配方做，
-    # 只报名字等于让助手凭模型自己的印象写，用户配的规则一个字都用不上。
-    # 正文仍按 SKILL_IN_CONTEXT 截断，配方本该是纪律不是论文。
+    # 剩下没挂步骤、也没自动内嵌的技能：只列名字与一句说明，正文等用户点名
+    # 或模型调用技能工具时再取。整段塞进来会让上下文随技能数量线性膨胀。
     auto_ids = {str(row.get("id") or "") for row in auto_rows}
     spare = [row for row in data["skills"]
              if str(row.get("id") or "") not in used
              and str(row.get("id") or "") not in auto_ids]
     if spare:
-        lines.append("【可点名的技能（用户说出名字时按这份配方做）】")
+        lines.append("【还没挂到步骤的技能（用户点名时再读全文）】")
         for row in spare:
             sid = str(row.get("id") or "")
-            body = _text(row.get("prompt"), SKILL_IN_CONTEXT)
-            lines.append(f"· {row.get('name') or sid}：{body}")
+            desc = _text(row.get("desc") or "", 120)
+            lines.append(f"· {row.get('name') or sid}（skill.pipe-{sid}）：{desc}".rstrip("："))
 
     lines.append("规则：步骤里指定了引擎就用它；没指定用全局默认；全局也没配才按能力自动挑。"
                  "不要自行增删步骤，需要调整先问用户。"

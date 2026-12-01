@@ -260,7 +260,7 @@ fn resolve_command(app: &AppHandle, home: &Path) -> Result<(PathBuf, Vec<String>
         return Err(format!("LIBTVS_BACKEND_EXE 指向的文件不存在: {}", path.display()));
     }
 
-    for rel in ["backend/tingyin-canvas-backend.exe", "backend/tingyin-canvas-backend/tingyin-canvas-backend.exe"] {
+    for rel in ["backend/yunhai-canvas-backend.exe", "backend/yunhai-canvas-backend/yunhai-canvas-backend.exe"] {
         let candidate = home.join(rel);
         if candidate.is_file() {
             return Ok((candidate, Vec::new()));
@@ -271,9 +271,9 @@ fn resolve_command(app: &AppHandle, home: &Path) -> Result<(PathBuf, Vec<String>
         // tauri.conf 里 resources 的映射方式不同，落地路径可能是这几种之一，
         // 全部试一遍比赌某一种更省事。
         for rel in [
-            "backend/tingyin-canvas-backend.exe",
-            "resources/backend/tingyin-canvas-backend.exe",
-            "backend/tingyin-canvas-backend/tingyin-canvas-backend.exe",
+            "backend/yunhai-canvas-backend.exe",
+            "resources/backend/yunhai-canvas-backend.exe",
+            "backend/yunhai-canvas-backend/yunhai-canvas-backend.exe",
         ] {
             let candidate = resource_dir.join(rel);
             if candidate.is_file() {

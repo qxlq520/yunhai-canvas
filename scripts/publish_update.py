@@ -13,7 +13,7 @@
 
 用法（先把 SSH 公钥配到服务器，否则每次都要输密码）：
 
-  python scripts/publish_update.py --host root@updates.example.com --dest /var/www/tingyin-canvas
+  python scripts/publish_update.py --host root@updates.example.com --dest /var/www/yunhai-canvas
 
   # 只算清单不上传，看看会传什么
   python scripts/publish_update.py --host ... --dest ... --dry-run
@@ -62,8 +62,8 @@ def require_tools() -> None:
 def tool_env() -> dict:
     """给 scp/ssh 一个「别动我的路径」的环境。
 
-    Git Bash（MSYS2）会把命令行里以 `/` 开头的参数当成本机路径改写：`--dest /var/www/tingyin-canvas`
-    会被悄悄变成 `C:/Program Files/Git/var/www/tingyin-canvas` 再发出去，服务器上就多出一棵
+    Git Bash（MSYS2）会把命令行里以 `/` 开头的参数当成本机路径改写：`--dest /var/www/yunhai-canvas`
+    会被悄悄变成 `C:/Program Files/Git/var/www/yunhai-canvas` 再发出去，服务器上就多出一棵
     `C:/...` 目录 —— 而且**只在 Git Bash 里错、PowerShell 里对**，最难查的那种。
     这两个变量让参数原样透传，在 cmd/PowerShell 下没有任何副作用。
     """
@@ -151,7 +151,7 @@ def check_remote_dest(dest: str) -> str:
     """远程目录必须是 POSIX 绝对路径，否则一律拦下。
 
     这台机器上最容易发生的事故不是「传错服务器」，而是「路径在传到脚本之前就被改写了」：
-    Git Bash 会把 `--dest /var/www/tingyin-canvas` 改写成 `C:/Program Files/Git/var/www/tingyin-canvas`
+    Git Bash 会把 `--dest /var/www/yunhai-canvas` 改写成 `C:/Program Files/Git/var/www/yunhai-canvas`
     再交给 python.exe，脚本里再怎么设 MSYS_NO_PATHCONV 都救不回来（信息已经没了）。
     不拦的话，ssh 会在服务器上老老实实建一棵 `C:/...` 目录，上传还显示成功。
     """
@@ -169,7 +169,7 @@ def check_remote_dest(dest: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="推送一版自动更新到自己的服务器")
     parser.add_argument("--host", required=True, help="SSH 目标，例如 root@updates.example.com")
-    parser.add_argument("--dest", required=True, help="服务器上存放两个文件的目录，例如 /var/www/tingyin-canvas")
+    parser.add_argument("--dest", required=True, help="服务器上存放两个文件的目录，例如 /var/www/yunhai-canvas")
     parser.add_argument("--port", default="22", help="SSH 端口")
     parser.add_argument("--key", default="", help="SSH 私钥路径（默认用 ~/.ssh 里已配好的）")
     parser.add_argument("--dir", default=str(latest.DEFAULT_DIR), help="本地安装包目录")

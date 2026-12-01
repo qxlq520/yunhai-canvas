@@ -22,7 +22,7 @@ python desktop/scripts/build_winexe.py --check-only    # 只跑发布门禁不�
 > **`--skip-backend` 只给「一行 Rust 改动」用。** 它直接复用
 > `desktop/src-tauri/resources/backend/` 里**上一份**冻结产物，`app/` 与 `static/`
 > 的改动一条都不会进包 —— 装完还是旧界面、旧接口，而版本号已经是新的。
-> 判断方法只有一个：`resources/backend/tingyin-canvas-backend.exe` 的 mtime
+> 判断方法只有一个：`resources/backend/yunhai-canvas-backend.exe` 的 mtime
 > **必须晚于**最后一次改 `app/` 或 `static/` 的提交时间。别用安装包时间戳判断，
 > NSIS 每打一次都是新的。
 
@@ -34,7 +34,7 @@ python desktop/scripts/build_winexe.py --check-only    # 只跑发布门禁不�
 app/__init__.py                                     __version__ = "x.y.z"
 desktop/src-tauri/tauri.conf.json                   "version": "x.y.z"
 desktop/src-tauri/Cargo.toml                        version = "x.y.z"
-desktop/src-tauri/Cargo.lock                        自身包（tingyin-canvas-desktop）的 version
+desktop/src-tauri/Cargo.lock                        自身包（yunhai-canvas-desktop）的 version
 desktop/src-tauri/resources/legal/THIRD-PARTY-LICENSES.txt   适用版本：x.y.z
 ```
 
@@ -53,7 +53,7 @@ python scripts/dist_check.py --write --upload
 改完要同步，否则设置页的「前往下载页」还指向旧版本：
 
 ```powershell
-$dst = "$env:LOCALAPPDATA\TingyinCanvas\TingyinCanvasData\data\distribution.json"
+$dst = "$env:LOCALAPPDATA\YunHaiCanvas\YunHaiCanvasData\data\distribution.json"
 Copy-Item data\distribution.json $dst -Force
 ```
 

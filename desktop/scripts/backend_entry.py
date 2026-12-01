@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""PyInstaller 冻结入口：把 `python run.py` 换成 `tingyin-canvas-backend.exe`。
+"""PyInstaller 冻结入口：把 `python run.py` 换成 `yunhai-canvas-backend.exe`。
 
 为什么不能直接冻结 `run.py`：它用 `runpy.run_path(ROOT/"serve.py")` 起服务，
 冻结后磁盘上没有 serve.py，这条路必然失败。而且 run.py 里的
@@ -24,12 +24,12 @@ import sys
 
 
 def fail(message: str, code: int = 2) -> "NoReturn":  # noqa: F821
-    print(f"[tingyin-canvas-backend] {message}", flush=True)
+    print(f"[yunhai-canvas-backend] {message}", flush=True)
     raise SystemExit(code)
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="听音 后端（冻结版）")
+    parser = argparse.ArgumentParser(description="云海 后端（冻结版）")
     parser.add_argument("--port", type=int, default=0)
     # 壳固定带这个参数；冻结版不打开浏览器，接受但忽略，避免参数报错。
     parser.add_argument("--no-browser", action="store_true")
@@ -79,11 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         from app import procutil
 
         for pid in procutil.listening_pids(config.PORT):
-            print(f"[tingyin-canvas-backend] 结束占用 {config.PORT} 的 PID {pid}", flush=True)
+            print(f"[yunhai-canvas-backend] 结束占用 {config.PORT} 的 PID {pid}", flush=True)
             procutil.kill_pid(pid)
 
     print("=" * 62, flush=True)
-    print("  听音 后端（冻结版）", flush=True)
+    print("  云海 后端（冻结版）", flush=True)
     print(f"  监听: http://{config.HOST}:{config.PORT}/", flush=True)
     print(f"  数据根: {config.HOME_ROOT}", flush=True)
     print(f"  静态资源: {config.STATIC_DIR}", flush=True)

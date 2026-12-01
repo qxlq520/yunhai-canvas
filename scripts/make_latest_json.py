@@ -10,7 +10,7 @@ Tauri 的 updater 只认这份清单：它把「当前版本」和清单里的 `
 否则不会有 `.sig`，这个脚本会直接报错而不是产出一份假清单。
 
 用法：
-  python scripts/make_latest_json.py --base-url https://cdn.example.com/tingyin-canvas
+  python scripts/make_latest_json.py --base-url https://cdn.example.com/yunhai-canvas
   python scripts/make_latest_json.py --base-url ... --notes "修了导入应用包时的封面丢失"
 
 产物：`desktop/src-tauri/target/release/bundle/nsis/latest.json`
@@ -134,7 +134,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="生成 updater 用的 latest.json")
     parser.add_argument("--dir", default=str(DEFAULT_DIR), help="安装包目录（含 -setup.exe 与 .sig）")
-    parser.add_argument("--base-url", default="", help="更新包的公网目录，例如 https://updates.example.com/tingyin-canvas")
+    parser.add_argument("--base-url", default="", help="更新包的公网目录，例如 https://updates.example.com/yunhai-canvas")
     parser.add_argument("--notes", default="", help="版本说明，显示在客户端的更新提示里")
     parser.add_argument("--out", default="", help="输出路径，默认与安装包同目录")
     args = parser.parse_args()

@@ -160,7 +160,10 @@ def tool_call_of(raw: str) -> tuple[str, dict[str, Any]] | None:
     if not isinstance(name, str) or not name.strip():
         return None
     name = normalize_tool_name(name)
-    if name not in _KNOWN_TOOLS:
+    # 技能工具（skill.* / skill_*）不在静态 _KNOWN_TOOLS 里：注册表在
+    # app/skill_executor，动态维护；文本协议这里放行前缀，执行时由
+    # skill_executor.resolve 校验真实存在，不存在的名字会报「没有这个技能」。
+    if name not in _KNOWN_TOOLS and not name.startswith(("skill_", "skill.")):
         return None
     args = obj.get("args")
     return name, (args if isinstance(args, dict) else {})

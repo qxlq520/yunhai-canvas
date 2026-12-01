@@ -104,10 +104,10 @@ def executor_down(executor: dict) -> dict:
             "改完点「重新检查」；这一条不影响画布编辑，只影响能不能出片",
         ],
         paths=[base],
-        ai_prompt=("我的听音画布连不上 ComfyUI 执行端：%s。"
+        ai_prompt=("我的云海画布连不上 ComfyUI 执行端：%s。"
                    "请告诉我怎么排查：1) 端口是否被占用或改过；2) 服务是否只监听 127.0.0.1；"
                    "3) Windows 上用哪些命令确认（给具体命令）；"
-                   "4) 如果 ComfyUI 在另一台机器上，听音的渠道地址该怎么填。"
+                   "4) 如果 ComfyUI 在另一台机器上，云海的渠道地址该怎么填。"
                    % (base or "（未配置）")))
 
 
@@ -125,7 +125,7 @@ def node_missing(missing: list[str], executor: dict, wf_path: str) -> dict:
         ],
         paths=["<ComfyUI 安装目录>/custom_nodes", wf_path],
         ai_prompt=(
-            "我在用「听音画布」跑一份 ComfyUI 工作流，执行端报缺节点。请帮我装齐。\n\n"
+            "我在用「云海画布」跑一份 ComfyUI 工作流，执行端报缺节点。请帮我装齐。\n\n"
             "执行端：%s（读到 %d 个节点）\n工作流文件：%s\n缺的节点 class_type：\n%s\n\n"
             "请按这个格式回答：\n"
             "1. 每个 class_type 属于哪个自定义节点包（给仓库地址）；\n"
@@ -152,7 +152,7 @@ def model_missing(missing: list[dict], executor: dict, wf_path: str) -> dict:
         ],
         paths=list(dirs) + [wf_path],
         ai_prompt=(
-            "我在用「听音画布」跑一份 ComfyUI 工作流，执行端报缺模型文件。\n\n"
+            "我在用「云海画布」跑一份 ComfyUI 工作流，执行端报缺模型文件。\n\n"
             "执行端：%s\n工作流文件：%s\n缺的文件（节点.输入 = 值）：\n%s\n%s\n"
             "请告诉我：\n"
             "1. 每个文件的标准名称与获取途径（官方仓库 / HuggingFace / 网盘，给具体链接）；\n"
@@ -200,7 +200,7 @@ def placeholder_unmapped(rows: list[dict], wf_path: str) -> dict:
         ],
         paths=[str(env_path), wf_path],
         ai_prompt=(
-            "我在用「听音画布」，工作流里的模型名是占位符，.env 里没配映射，所以提交会报错。\n\n"
+            "我在用「云海画布」，工作流里的模型名是占位符，.env 里没配映射，所以提交会报错。\n\n"
             "占位符：%s\n工作流文件：%s\n.env 路径：%s\n\n"
             "请告诉我：1) SIMPLE_MODEL_MAP 的正确写法（给完整一行，注意 Windows 路径转义）；"
             "2) 我本机 ComfyUI 里这些模型实际叫什么、怎么查（/object_info 里对应输入）；"

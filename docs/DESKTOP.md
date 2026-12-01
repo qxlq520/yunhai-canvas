@@ -2,7 +2,7 @@
 
 Windows 安装包，双击就能用。和 `python run.py` 跑的是**同一个后端**，只是换了外壳（Tauri + WebView2）。
 
-**下载**：[夸克网盘](https://pan.quark.cn/s/14fcc3710ebd)（提取码 `9wnH`）→ `听音画布-版本专用/windows安装包`，按版本号挑最新的 `TingyinCanvas_<版本>_x64-setup.exe`。
+**下载**：[夸克网盘](https://pan.quark.cn/s/14fcc3710ebd)（提取码 `9wnH`）→ `云海画布-版本专用/windows安装包`，按版本号挑最新的 `YunHaiCanvas_<版本>_x64-setup.exe`。
 
 ---
 
@@ -22,9 +22,9 @@ Windows 安装包，双击就能用。和 `python run.py` 跑的是**同一个�
 
 | 数据 | 位置 | 谁写的 |
 | --- | --- | --- |
-| 程序本体（exe / resources） | `%LOCALAPPDATA%\TingyinCanvas`（安装向导第 5 页可改） | 安装包 |
-| 画布 / 素材 / 日志 / 工作流 | `<数据根>`，默认 `%LOCALAPPDATA%\TingyinCanvas\TingyinCanvasData` | 后端 |
-| 窗口尺寸、数据根指针等壳配置 | `%APPDATA%\com.tingyin.canvas` | 壳 |
+| 程序本体（exe / resources） | `%LOCALAPPDATA%\YunHaiCanvas`（安装向导第 5 页可改） | 安装包 |
+| 画布 / 素材 / 日志 / 工作流 | `<数据根>`，默认 `%LOCALAPPDATA%\YunHaiCanvas\YunHaiCanvasData` | 后端 |
+| 窗口尺寸、数据根指针等壳配置 | `%APPDATA%\com.yunhai.canvas` | 壳 |
 
 壳配置目录里只有几个小文件，都能直接打开看：
 
@@ -68,7 +68,7 @@ Windows 安装包，双击就能用。和 `python run.py` 跑的是**同一个�
 手动改了就变成两套并存：旧画布在新窗口里看不见，看起来像「数据丢了」。
 
 版本号只升不改的三样东西：安装目录（沿用注册表里的 `InstallLocation`）、配置目录
-（`%APPDATA%\com.tingyin.canvas`）、数据根（`data-dir.txt`）。
+（`%APPDATA%\com.yunhai.canvas`）、数据根（`data-dir.txt`）。
 
 ### 只换了业务代码时（进阶）
 
@@ -79,7 +79,7 @@ Windows 安装包，双击就能用。和 `python run.py` 跑的是**同一个�
 .venv\Scripts\python.exe desktop\scripts\build_backend.py
 # 覆盖到数据根（路径按自己实际的数据根改）
 Copy-Item -Recurse -Force desktop\src-tauri\resources\backend\* `
-  "$env:LOCALAPPDATA\TingyinCanvas\TingyinCanvasData\backend\"
+  "$env:LOCALAPPDATA\YunHaiCanvas\YunHaiCanvasData\backend\"
 ```
 
 不需要管理员、不碰安装目录、用户数据一个字节不动。壳本身改了还是得重装。
@@ -145,7 +145,7 @@ Copy-Item -Recurse -Force desktop\src-tauri\resources\backend\* `
 
 ## 八、卸载
 
-从「应用和程序」卸载只会删程序目录。**数据根默认保留**（画布、素材、配置都在这），想彻底清干净还要手动删 `%LOCALAPPDATA%\TingyinCanvas\TingyinCanvasData` 与 `%APPDATA%\com.tingyin.canvas`。
+从「应用和程序」卸载只会删程序目录。**数据根默认保留**（画布、素材、配置都在这），想彻底清干净还要手动删 `%LOCALAPPDATA%\YunHaiCanvas\YunHaiCanvasData` 与 `%APPDATA%\com.yunhai.canvas`。
 
 删之前建议先导出：画布管理 → 导出 →「全部画布 + 素材 .zip」。
 
@@ -156,7 +156,7 @@ Copy-Item -Recurse -Force desktop\src-tauri\resources\backend\* `
 | | 源码 `python run.py` | 桌面版 |
 | --- | --- | --- |
 | 需要 Python | 是 | 否（已冻结） |
-| 数据根默认 | 仓库目录 | `<安装目录>\TingyinCanvasData` |
+| 数据根默认 | 仓库目录 | `<安装目录>\YunHaiCanvasData` |
 | 工作流目录 | 仓库 `workflows/` | `<数据根>\workflows\`（随包播种） |
 | 改代码即时生效 | 是 | 需重打后端（或解到 `<数据根>\backend\`） |
 | 适合 | 开发、服务器、局域网 | 交付给不碰命令行的用户 |

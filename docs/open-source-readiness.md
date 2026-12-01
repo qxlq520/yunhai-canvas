@@ -114,7 +114,7 @@
 |---|---|---|
 | `release_check --full` 污染仓库根 | ~~`release_check.check_backend` 把 `SIMPLE_HOME` 指向仓库根~~ | **已修（2026-11-21）**：冻结后端自检会顺手把内置模板铺到数据根下（设计如此），指到仓库根就在根目录留下 `.workflow-seed.json` 与工作流副本，紧接着 `open_source_check` 判「根目录多了文件」—— 门禁把门禁打红。现在自检走临时数据根，并把「空数据根铺出 5 个模板」写进 `--full` 的输出，等于每次发布顺手验一遍两层过滤 |
 | `__pycache__` 残留 | ~~`app/__pycache__`、`tests/__pycache__`~~ | **已修（2026-11-21）**：原来只要有缓存目录就报 P1，跑一次测试就变红，人很快会无视这道门禁。现在按 git 事实判定 —— 被 `.gitignore` 盖住且没进索引 → 放过；真被 `git add -f` 塞进库（`git ls-files` 能查到）→ 升 P0。见 `open_source_check._git_ignored/_git_tracked` 与 `test_cache_warning_tracks_git_reality` |
-| 品牌未定 | 「听音」62 处（前端文案 + 后端注释）、`com.tingyin.canvas`、`TingyinCanvas` | 保留原品牌开源就无需改；要中性化就得同时改 `tauri.conf.json` 的 identifier（fork 会冲突） |
+| 品牌未定 | 「云海」62 处（前端文案 + 后端注释）、`com.yunhai.canvas`、`YunHaiCanvas` | 保留原品牌开源就无需改；要中性化就得同时改 `tauri.conf.json` 的 identifier（fork 会冲突） |
 | 桌面板只打 Windows | `desktop/src-tauri/tauri.conf.json` `"targets": ["nsis"]` | Linux/macOS 用户只能跑 `run.sh` + 浏览器；README 要写清 |
 | 审计盲区 | `scripts/hardcode_audit.py` 4 条规则 | 「合计 0 处」只代表没有这四类写法；本文第 1、2 节的问题它一条都扫不到 |
 | 中文写死 | 全部 UI 文案 | 没有 i18n 层。开源若面向海外，这是独立工程；不面向就写进 README「仅中文」 |

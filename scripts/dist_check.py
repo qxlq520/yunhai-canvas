@@ -170,7 +170,7 @@ def _browse_files(fid: str, cli: Path) -> list[dict]:
 
     为什么不只靠分享遍历：分享链接里的目录 fid 是分享自己的一套编号，
     同一个 `--pdir-fid` 落在两个体系里指的不是同一个目录。0.2.16 发版实测：
-    包明明躺在「听音画布-分享版/windows安装包」里（size 一致），分享遍历却列
+    包明明躺在「云海画布-分享版/windows安装包」里（size 一致），分享遍历却列
     出另一批历史文件并报「网盘里没有」。核对以网盘真实目录为准，分享遍历降级
     成「用户能不能点到」的二次确认。
     """
@@ -311,7 +311,7 @@ def write_config(cfg: dict, share_dir: Path | None) -> int:
     old_file, old_size = str(latest.get("file") or ""), latest.get("size") or 0
 
     version = __version__
-    name = f"TingyinCanvas_{version}_x64-setup.exe"
+    name = f"YunHaiCanvas_{version}_x64-setup.exe"
     bundle = distribution.BUNDLE_DIR / name
     if not bundle.is_file():
         print(f"  本机没有产物         {bundle}")
@@ -482,7 +482,7 @@ def main() -> int:
         if code:
             return code
         if args.upload:
-            code = upload_to_cloud(distribution.BUNDLE_DIR / f"TingyinCanvas_{__version__}_x64-setup.exe")
+            code = upload_to_cloud(distribution.BUNDLE_DIR / f"YunHaiCanvas_{__version__}_x64-setup.exe")
             if code:
                 return code
         print()

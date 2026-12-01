@@ -5,7 +5,7 @@
 ----------------
 `NOTICE` 说的是「依赖由使用者自装、不随仓库分发」—— 这句话对源码用户成立，
 对安装包不成立：PyInstaller 把 38 个 Python 包塞进了 `_internal`，
-Rust 把两百多个 crate 静态链接进了 `tingyin-canvas-desktop.exe`。一旦对外分发二进制：
+Rust 把两百多个 crate 静态链接进了 `yunhai-canvas-desktop.exe`。一旦对外分发二进制：
 
   - Apache-2.0 第 4(a) 条要求随分发提供许可副本、4(d) 条要求带上 NOTICE；
   - MIT / BSD / Zlib / Unicode 要求保留版权声明与许可文本；
@@ -205,7 +205,7 @@ def render() -> str:
     verify = version()
     lines: list[str] = []
     add = lines.append
-    add("听音 第三方组件声明")
+    add("云海 第三方组件声明")
     add("THIRD-PARTY LICENSES")
     add("=" * 72)
     add("")
@@ -218,11 +218,11 @@ def render() -> str:
     add("安装后位于 `<安装目录>\\resources\\legal\\THIRD-PARTY-LICENSES.txt`；")
     add("源码分发的对应说明见仓库根目录的 `NOTICE` 与 `LICENSING.md`。")
     add("")
-    add("本文件不含听音自身的代码 —— 那部分按 Apache License 2.0 授权，见 `LICENSE`。")
+    add("本文件不含云海自身的代码 —— 那部分按 Apache License 2.0 授权，见 `LICENSE`。")
     add("")
 
     add("-" * 72)
-    add("一、Rust 组件（编译进 tingyin-canvas-desktop.exe）")
+    add("一、Rust 组件（编译进 yunhai-canvas-desktop.exe）")
     add("-" * 72)
     add("")
     add("列出的是本次 Windows 构建实际参与编译的 crate：`Cargo.lock` 里的其余条目属于")
@@ -257,7 +257,7 @@ def render() -> str:
     add("  安装器只在目标机缺少对应运行时的情况下才调用它们，未做任何修改。")
     add("  NSIS 只用于生成安装程序，其 Zlib 许可要求保留来源声明，本条即为该声明。")
     add("  PyInstaller 的引导器为 GPL-2.0 附例外条款，明确允许分发其打包出的程序；")
-    add("  听音的后端以独立进程运行，不因该引导器而受 GPL 约束。")
+    add("  云海的后端以独立进程运行，不因该引导器而受 GPL 约束。")
     add("")
 
     add("-" * 72)

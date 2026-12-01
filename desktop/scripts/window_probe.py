@@ -4,8 +4,8 @@
 为什么需要：桌面壳是原生窗口，Playwright 那套够不着；手工截图又没法写进验收记录。
 这里只用 ctypes + Pillow（两个都在 .venv 里），不起浏览器也不装额外依赖。
 
-    .venv\\Scripts\\python.exe desktop\\scripts\\window_probe.py shot  --title 听音 --out shot.png
-    .venv\\Scripts\\python.exe desktop\\scripts\\window_probe.py close --title 听音
+    .venv\\Scripts\\python.exe desktop\\scripts\\window_probe.py shot  --title 云海 --out shot.png
+    .venv\\Scripts\\python.exe desktop\\scripts\\window_probe.py close --title 云海
 
 `close` 只给**顶层且有标题**的窗口发 WM_CLOSE —— 以前把消息发给子窗口，
 窗口纹丝不动，却让人以为「关不掉」。
@@ -89,7 +89,7 @@ def close(title: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="桌面壳窗口探针")
     parser.add_argument("action", choices=["shot", "close"])
-    parser.add_argument("--title", default="听音", help="窗口标题（包含匹配）")
+    parser.add_argument("--title", default="云海", help="窗口标题（包含匹配）")
     parser.add_argument("--out", default="shot.png", help="shot 的保存路径")
     args = parser.parse_args(argv)
 

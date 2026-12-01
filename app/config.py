@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""听音 配置：路径、端口、媒体类型、ComfyUI / 外部厂商。
+"""云海 配置：路径、端口、媒体类型、ComfyUI / 外部厂商。
 
 范围：画布 + 画布管理 + 手动维护的资产库 + 统一生成通道（本地 ComfyUI 与
 「模型接入」登记的厂商）。资产库仍然只有一张本地 SQLite 索引，只有用户显式
@@ -66,8 +66,8 @@ def env(name: str, default: str = "") -> str:
 # 数据根与源码分离
 # ---------------------------------------------------------------------------
 # SIMPLE_HOME 是「一个变量搬走全部运行数据」的开关：
-#   Windows:     setx SIMPLE_HOME "%LOCALAPPDATA%\tingyin-canvas"
-#   macOS/Linux: export SIMPLE_HOME="$HOME/.local/share/tingyin-canvas"
+#   Windows:     setx SIMPLE_HOME "%LOCALAPPDATA%\yunhai-canvas"
+#   macOS/Linux: export SIMPLE_HOME="$HOME/.local/share/yunhai-canvas"
 # 未设置时保持老行为（仓库内 data/、assets/、logs/），保证 clone 即用。
 _HOME_ENV = env("HOME")
 HOME_ROOT = Path(_HOME_ENV).expanduser().resolve() if _HOME_ENV else ROOT

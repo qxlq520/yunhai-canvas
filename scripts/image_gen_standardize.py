@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把图片工作流 config 自动改造到 image-gen-standard/v1（听音标准生图模式）。
+"""把图片工作流 config 自动改造到 image-gen-standard/v1（云海标准生图模式）。
 
 为什么需要它
 ------------

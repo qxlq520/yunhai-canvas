@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把视频工作流 config 自动改造到 video-gen-standard/v1（听音标准生视频模式）。
+"""把视频工作流 config 自动改造到 video-gen-standard/v1（云海标准生视频模式）。
 
 规则来自 workflows/_spec/video_gen_standard.json + VIDEO_GEN_STANDARD.md：
 

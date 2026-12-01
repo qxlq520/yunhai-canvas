@@ -57,20 +57,20 @@ def install_hint() -> str:
 
 
 def run_install() -> int:
-    print(f"[听音] 创建虚拟环境：{ROOT / '.venv'}")
+    print(f"[云海] 创建虚拟环境：{ROOT / '.venv'}")
     code = subprocess.call([sys.executable, "-m", "venv", str(ROOT / ".venv")])
     if code != 0:
         return code
     python = (ROOT / ".venv" / ("Scripts/python.exe" if sysenv.IS_WINDOWS else "bin/python"))
     if not python.is_file():
-        print(f"[听音] 虚拟环境创建失败：找不到 {python}")
+        print(f"[云海] 虚拟环境创建失败：找不到 {python}")
         return 1
-    print("[听音] 安装 requirements.txt（需要联网）")
+    print("[云海] 安装 requirements.txt（需要联网）")
     subprocess.call([str(python), "-m", "pip", "install", "--upgrade", "pip"])
     code = subprocess.call([str(python), "-m", "pip", "install", "-r",
                             str(ROOT / "requirements.txt")])
     if code == 0:
-        print(f"[听音] 完成。用 {python} run.py 启动。")
+        print(f"[云海] 完成。用 {python} run.py 启动。")
     return code
 
 
@@ -95,13 +95,13 @@ def handle_busy_port(port: int, kill: bool) -> bool:
     pids = procutil.listening_pids(port)
     if not pids:
         return True
-    print(f"[听音] 端口 {port} 已被占用（PID: {', '.join(map(str, pids))}）")
+    print(f"[云海] 端口 {port} 已被占用（PID: {', '.join(map(str, pids))}）")
     if not kill:
-        print("[听音] 换端口：python run.py --port 3201")
-        print("[听音] 或先结束旧实例：python run.py --kill")
+        print("[云海] 换端口：python run.py --port 3201")
+        print("[云海] 或先结束旧实例：python run.py --kill")
         return False
     for pid in pids:
-        print(f"[听音] 结束 PID {pid}")
+        print(f"[云海] 结束 PID {pid}")
         procutil.kill_pid(pid)
     return True
 
@@ -110,7 +110,7 @@ def main() -> int:
     # 先修控制台编码，再解析参数：否则 --help 在 Windows GBK 终端会乱码/报错
     sysenv.setup_console()
 
-    parser = argparse.ArgumentParser(description="听音 启动器")
+    parser = argparse.ArgumentParser(description="云海 启动器")
     parser.add_argument("--port", type=int, default=0,
                         help=f"只覆盖本次启动的端口（不改设置里保存的值；默认取设置或 {DEFAULT_PORT}）")
     parser.add_argument("--kill", action="store_true", help="启动前结束占用端口的旧实例")
@@ -138,7 +138,7 @@ def main() -> int:
 
     missing = missing_modules()
     if missing:
-        print(f"[听音] 缺少依赖：{', '.join(missing)}")
+        print(f"[云海] 缺少依赖：{', '.join(missing)}")
         print(install_hint())
         return 1
 

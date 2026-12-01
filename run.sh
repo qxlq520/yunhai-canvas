@@ -21,7 +21,7 @@ if [ -z "$PY" ] && command -v python >/dev/null 2>&1; then
   PY="python"
 fi
 if [ -z "$PY" ]; then
-  echo "[听音] 没找到 Python 3.10+。装好后重试，或用 SIMPLE_PYTHON 指定解释器。" >&2
+  echo "[云海] 没找到 Python 3.10+。装好后重试，或用 SIMPLE_PYTHON 指定解释器。" >&2
   exit 1
 fi
 

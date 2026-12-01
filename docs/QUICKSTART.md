@@ -21,7 +21,7 @@
 **源码**：
 
 ```bash
-git clone <仓库地址> && cd tingyin-canvas
+git clone <仓库地址> && cd yunhai-canvas
 python -m venv .venv
 # Windows
 .venv\Scripts\activate
@@ -149,12 +149,12 @@ SIMPLE_COMFY_MODEL_MIRROR=https://hf-mirror.com
 
 ```bat
 :: Windows
-setx SIMPLE_HOME "%LOCALAPPDATA%\tingyin-canvas"
+setx SIMPLE_HOME "%LOCALAPPDATA%\yunhai-canvas"
 ```
 
 ```bash
 # macOS / Linux，写进 ~/.bashrc 或 ~/.zshrc
-export SIMPLE_HOME="$HOME/.local/share/tingyin-canvas"
+export SIMPLE_HOME="$HOME/.local/share/yunhai-canvas"
 ```
 
 重启服务生效。

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""听音 服务入口：推荐用 ``python run.py``（跨平台、带依赖与端口检查）。
+"""云海 服务入口：推荐用 ``python run.py``（跨平台、带依赖与端口检查）。
 
 直接运行 ``python serve.py`` 也可以。两个入口最终都落到这里。
 """
@@ -114,12 +114,12 @@ def main() -> None:
     # 记下「这一次真的监听在哪」：设置面板靠它算「改了但还没重启」。
     net_config.mark_running(host, port)
     if not procutil.port_free(host, port):
-        print(f"[听音] 端口 {port} 已被占用。换端口：python run.py --port 3201")
-        print("[听音] 或结束旧实例：python run.py --kill")
+        print(f"[云海] 端口 {port} 已被占用。换端口：python run.py --port 3201")
+        print("[云海] 或结束旧实例：python run.py --kill")
         sys.exit(1)
 
     print("=" * 62)
-    print("  听音")
+    print("  云海")
     print(f"  首页（画布管理）: http://{host}:{port}/")
     print(f"  分镜台:           http://{host}:{port}/h3/<canvasId>")
     print("  生成链路:         不含（本版本只有画布与画布管理）")
@@ -136,7 +136,7 @@ def main() -> None:
         try:
             webbrowser.open(f"http://{open_host}:{port}/canvas-list.html")
         except (OSError, webbrowser.Error):
-            print("[听音] 打开浏览器失败，请手动访问上面的地址。")
+            print("[云海] 打开浏览器失败，请手动访问上面的地址。")
     # 自己拿 loop 再起 uvicorn：uvicorn.run() 内部自建 loop，装不上异常过滤，
     # 视频每次 seek 都会刷一条 WinError 10054（见文件头的说明）。
     try:

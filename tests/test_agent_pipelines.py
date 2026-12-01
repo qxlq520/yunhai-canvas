@@ -33,6 +33,18 @@ class PipelineConfigTests(unittest.TestCase):
     def setUp(self):
         self.home = Path(os.environ["SIMPLE_HOME"])
         self.home.mkdir(parents=True, exist_ok=True)
+        # 修隔离：本模块的模块级 SIMPLE_HOME 只在「app 还没被导入」时起作用。
+        # 若本模块在别的测试之后运行（同一个进程），config 已经按真实数据目录算好了，
+        # 这里再 unlink+reset 就会**清空用户的技能库**（违反 R2 只增不毁）。
+        # 所以路径不在临时 HOME 下时，临时把 ap.path 指到临时目录，tearDown 还原。
+        self._real_path = ap.path
+        if str(ap.path()).lower().startswith(str(self.home).lower()) is False:
+            temp_file = self.home / "agent_pipelines.json"
+
+            def _temp_path():
+                return temp_file
+
+            ap.path = _temp_path  # type: ignore[assignment]
         if ap.path().is_file():
             ap.path().unlink()
         ap.reset()
@@ -40,6 +52,8 @@ class PipelineConfigTests(unittest.TestCase):
     def tearDown(self):
         if ap.path().is_file():
             ap.path().unlink()
+        if getattr(self, "_real_path", None) is not None:
+            ap.path = self._real_path  # type: ignore[assignment]
 
     def test_builtin_flow_is_runnable(self):
         data = ap.public()

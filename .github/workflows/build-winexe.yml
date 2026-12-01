@@ -129,7 +129,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TingyinCanvas-${{ github.ref_name }}
+          name: YunHaiCanvas-${{ github.ref_name }}
           path: dist/*
           if-no-files-found: error
 

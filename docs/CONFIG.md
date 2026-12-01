@@ -12,15 +12,15 @@
 
 ```bat
 :: Windows
-setx SIMPLE_HOME "%LOCALAPPDATA%\tingyin-canvas"
+setx SIMPLE_HOME "%LOCALAPPDATA%\yunhai-canvas"
 ```
 
 ```bash
 # macOS / Linux
-export SIMPLE_HOME="$HOME/.local/share/tingyin-canvas"
+export SIMPLE_HOME="$HOME/.local/share/yunhai-canvas"
 ```
 
-桌面版默认数据根是 `%LOCALAPPDATA%\com.tingyin.canvas`。
+桌面版默认数据根是 `%LOCALAPPDATA%\com.yunhai.canvas`。
 
 ---
 

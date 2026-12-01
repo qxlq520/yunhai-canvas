@@ -1,13 +1,13 @@
 [package]
-name = "tingyin-canvas-desktop"
+name = "yunhai-canvas-desktop"
 version = "0.2.41"
 edition = "2021"
-description = "听音 画布 Windows 桌面板：Tauri 2 壳 + 本机 Python 后端"
+description = "云海 画布 Windows 桌面板：Tauri 2 壳 + 本机 Python 后端"
 authors = ["沈听音"]
 homepage = "https://demo.oneops.top"
 
 [lib]
-name = "tingyin_canvas_desktop_lib"
+name = "yunhai_canvas_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

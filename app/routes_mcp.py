@@ -176,7 +176,7 @@ def _snippet(url: str, token: str) -> str:
     两家字段名不同（`mcpServers` 一样，传输类型一个写 `type: http`、一个认 `url`），
     写一份两边都能读的：多出来的键会被忽略，缺的才是问题。
     """
-    return json.dumps({"mcpServers": {"tingyin-canvas": {
+    return json.dumps({"mcpServers": {"yunhai-canvas": {
         "type": "http",
         "url": url,
         "headers": {"Authorization": f"Bearer {token}"},

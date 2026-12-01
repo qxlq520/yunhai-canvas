@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "TingyinCanvas",
+  "productName": "YunHaiCanvas",
   "version": "0.2.41",
-  "identifier": "com.tingyin.canvas",
+  "identifier": "com.yunhai.canvas",
   "build": {
     "frontendDist": "../loading"
   },
@@ -16,7 +16,7 @@
   "plugins": {
     "updater": {
       "endpoints": [
-        "https://REPLACE-WITH-YOUR-HOST/tingyin-canvas/latest.json"
+        "https://REPLACE-WITH-YOUR-HOST/yunhai-canvas/latest.json"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk0MUVBMDYxQzhDQjhCRjcKUldUM2k4dklZYUFlbEFqNmFkMUdaOXVEUG9tQ1FqUmtDSTRMTXlGbFAwa09ySXovZTloYXNJR04K",
       "windows": {
@@ -28,7 +28,7 @@
     "active": true,
     "publisher": "沈听音",
     "homepage": "https://demo.oneops.top",
-    "copyright": "Copyright 2026 沈听音 (tingyin-canvas contributors)",
+    "copyright": "Copyright 2026 沈听音 (yunhai-canvas contributors)",
     "targets": [
       "nsis"
     ],

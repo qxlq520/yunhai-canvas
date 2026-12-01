@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_DIR = ROOT / "desktop" / "src-tauri" / "target" / "release" / "bundle" / "nsis"
-BACKEND_EXE = ROOT / "desktop" / "src-tauri" / "resources" / "backend" / "tingyin-canvas-backend.exe"
+BACKEND_EXE = ROOT / "desktop" / "src-tauri" / "resources" / "backend" / "yunhai-canvas-backend.exe"
 NOTICES = ROOT / "desktop" / "src-tauri" / "resources" / "legal" / "THIRD-PARTY-LICENSES.txt"
 
 OK, WARN, FAIL, SKIP = "ok", "warn", "fail", "skip"
@@ -419,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print("=" * 62)
-        print("  听音 · 发布门禁")
+        print("  云海 · 发布门禁")
         print("=" * 62)
         print(format_text(report))
     return 0 if report["ok"] else 1

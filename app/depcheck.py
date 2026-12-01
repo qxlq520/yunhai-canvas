@@ -5,7 +5,7 @@
 
     python run.py --check        源码 / 终端
     GET /api/env/check           浏览器 / 桌面壳 / 远程排错
-    tingyin-canvas-backend.exe --check   冻结版（desktop/scripts/backend_entry.py）
+    yunhai-canvas-backend.exe --check   冻结版（desktop/scripts/backend_entry.py）
 
 判定分四档，只有 ``fail`` 会让命令以非零退出：
 
@@ -542,7 +542,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print("=" * 62)
-        print("  听音 · 环境体检")
+        print("  云海 · 环境体检")
         print("=" * 62)
         print(format_text(report))
     return 0 if report["ok"] else 1

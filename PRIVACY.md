@@ -1,4 +1,4 @@
-听音 · 隐私说明
+云海 · 隐私说明
 ================
 
 一句话：**画布、素材、提示词、日志都留在你自己的机器上。本项目没有服务器，
@@ -79,8 +79,8 @@
 素材文件名、错误堆栈。**不含**密钥值（写日志前已脱敏）。日志不会自动外发；
 反馈问题时请自己检查再粘贴。
 
-桌面版另外在 `%APPDATA%\com.tingyin.canvas-lite\` 存：窗口位置尺寸（`window-state.json`）、
-WebView2 的本地缓存目录（`%LOCALAPPDATA%\com.tingyin.canvas-lite\`）。删掉它们只影响
+桌面版另外在 `%APPDATA%\com.yunhai.canvas-lite\` 存：窗口位置尺寸（`window-state.json`）、
+WebView2 的本地缓存目录（`%LOCALAPPDATA%\com.yunhai.canvas-lite\`）。删掉它们只影响
 窗口位置与页面缓存。
 
 --------------------------------------------------------------------

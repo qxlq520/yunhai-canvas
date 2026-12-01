@@ -426,7 +426,7 @@ FunctionEnd
 ; 5. Install location page — REPLACED BY US
 ; Upstream is MUI_PAGE_DIRECTORY (one page, one folder). We replace it with our own
 ; page that carries two fields: the install folder and the data folder, the latter
-; defaulting to <install>\TingyinCanvasData. Editing the install folder moves the data
+; defaulting to <install>\YunHaiCanvasData. Editing the install folder moves the data
 ; folder with it until the user types a different one.
 ; The page callbacks live in installer-hooks.nsh so this file stays close to upstream
 ; (only this block differs — keep it that way when bumping Tauri).

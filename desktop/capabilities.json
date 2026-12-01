@@ -2,7 +2,7 @@
   "$comment": "壳能力契约表：前端据此判断「这个能力现在有没有、没有时怎么退」。前端只读本文件，不硬编码命令名——命令改名只需改这里和 Rust 两处。新增原生命令时三处要同步：commands.rs、src-tauri/build.rs 的 commands 列表、本文件。命名约定见 commands.rs 头注释：desktop_ 前缀 = 壳自身状态，动词短语 = 动用户资产。",
   "version": 1,
   "bridge": "__TINGYIN_CANVAS_DESKTOP__",
-  "readyEvent": "tingyin-canvas-desktop-ready",
+  "readyEvent": "yunhai-canvas-desktop-ready",
   "commands": {
     "info": {
       "tauriCommand": "desktop_info",

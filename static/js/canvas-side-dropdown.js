@@ -1,7 +1,7 @@
 /* 分镜台左侧栏：参考 libtv 的资源面板形态（补丁层，不动 R3 基线）
  *
  * 用户口径（2026-11-21）：
- *   「进入分镜台后，左上的菜单默认就不要了，缩到听音那个 logo 处，有个小三角，可以下拉」
+ *   「进入分镜台后，左上的菜单默认就不要了，缩到云海那个 logo 处，有个小三角，可以下拉」
  *   「节点不用隐藏，默认显示节点信息」+ libtv 侧栏截图（logo 下拉 / tab / 搜索 / 分组树 / 节点计数）
  *
  * 做法（全部在补丁层，h3-canvas.js / h3-canvas.css 一字未改）：
@@ -38,7 +38,7 @@
       '#h3app.side-drop.sdm-assets{--h3-side-w:360px}',
       '#h3app.side-drop .h3-side-scroll,',
       '#h3app.side-drop .h3-side-foot{display:none}',
-      /* 听音字标：基线里本来就有，别藏（用户 2026-11-21：logo 旁边要有「听音」汉字） */
+      /* 云海字标：基线里本来就有，别藏（用户 2026-11-21：logo 旁边要有「云海」汉字） */
       '#h3app.side-drop .h3-side-name{display:block;flex:1 1 auto;min-width:0;',
       'font-size:13px;letter-spacing:2.4px}',
       '#h3app.side-drop .h3-side-nodes{flex:1 1 auto;max-height:none;margin-top:0}',

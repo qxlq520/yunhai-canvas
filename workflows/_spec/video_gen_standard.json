@@ -1,6 +1,6 @@
 {
   "schema": "video-gen-standard/v1",
-  "title": "听音 · 标准生视频参数模式",
+  "title": "云海 · 标准生视频参数模式",
   "audience": "AI 助手 / 工作流导入器 / 前端参数面板 / 画布节点 / H3 引擎",
   "note": "所有本地生视频工作流统一适配这一套参数模式。画质固定标准档，不出现在界面。面向用户只暴露比例、分辨率、时长，数量仅在模板声明 batch_size/n 时出现。三组合成 WxH 写入 resolution，秒数写入 duration_seconds，提交协议不变；后端 expand()/H3 引擎再展开成画幅、MP、帧数。",
   "ui": {

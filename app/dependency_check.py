@@ -382,7 +382,7 @@ def safe_check(workflow: Optional[dict], declared: Any = None,
 
 def manifest_text(report: dict) -> str:
     """给人看的清单：复制出来发给别人，按名字和路径找文件即可。"""
-    lines = ["听音 · 依赖清单", ""]
+    lines = ["云海 · 依赖清单", ""]
     for row in report.get("models") or []:
         mark = {"missing": "缺", "elsewhere": "别处已有", "linked": "已关联",
                 "ready": "已就绪"}.get(row.get("status"), "?")

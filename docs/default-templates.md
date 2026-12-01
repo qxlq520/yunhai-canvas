@@ -115,7 +115,7 @@ python run.py --check
 | 2  | `<SIMPLE_HOME>/.env` 的 `SIMPLE_MODEL_MAP` | 本机命名不同时改这里；升级不覆盖                   |
 | 3  | 系统环境变量 / 仓库根 `.env`                       | 开发用法                               |
 
-`SIMPLE_HOME` 在哪：桌面版是 `%LOCALAPPDATA%\com.tingyin.canvas`；`python run.py` 是仓库根。
+`SIMPLE_HOME` 在哪：桌面版是 `%LOCALAPPDATA%\com.yunhai.canvas`；`python run.py` 是仓库根。
 
 ### 4.1 图片（Qwen-Image 2.1）
 
@@ -224,7 +224,7 @@ python -m unittest tests.test_core.DefaultTemplateShipTests
 `--full` 那一项会把结论写全：
 
 ```
-冻结后端  tingyin-canvas-backend.exe · 52 MB · 自检通过 · 空数据根铺出 13 个模板
+冻结后端  yunhai-canvas-backend.exe · 52 MB · 自检通过 · 空数据根铺出 13 个模板
 ```
 
 「空数据根铺出 N 个」是拿**临时目录**当 `SIMPLE_HOME` 起一次冻结后端、再数  
@@ -241,7 +241,7 @@ python -m unittest tests.test_core.DefaultTemplateShipTests
 ```bash
 # 1) 起一个空数据根，看铺了几个模板（应与 ship=true 条数一致）
 set SIMPLE_HOME=%TEMP%\fresh-home
-desktop\src-tauri\resources\backend\tingyin-canvas-backend.exe --check --quick
+desktop\src-tauri\resources\backend\yunhai-canvas-backend.exe --check --quick
 
 # 2) 打开 /apps，内置只应出现 10 条
 # 3) 任选一条跑一次：视频优先试「无损融合」（1.0MP，5 秒起步）

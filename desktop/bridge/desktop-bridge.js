@@ -8,7 +8,7 @@
  * 页面用法：
  *   if (window.__TINGYIN_CANVAS_DESKTOP__) { ...原生命令... } else { ...老逻辑... }
  *   或监听一次就绪事件：
- *   window.addEventListener('tingyin-canvas-desktop-ready', e => console.log(e.detail));
+ *   window.addEventListener('yunhai-canvas-desktop-ready', e => console.log(e.detail));
  */
 (function () {
   'use strict';
@@ -160,7 +160,7 @@
     })
     .then(function (info) {
       if (!info) return null;
-      window.dispatchEvent(new CustomEvent('tingyin-canvas-desktop-ready', { detail: info }));
+      window.dispatchEvent(new CustomEvent('yunhai-canvas-desktop-ready', { detail: info }));
       return info;
     });
 

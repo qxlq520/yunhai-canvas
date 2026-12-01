@@ -1,4 +1,4 @@
-# 听音 · 标准生视频参数模式（`video-gen-standard/v1`）
+# 云海 · 标准生视频参数模式（`video-gen-standard/v1`）
 
 > 机器可读版本见同目录 `video_gen_standard.json`。
 > 本文既是给人看的规范，也给 AI 助手当改造指令：按「给 AI 的改造指令」执行即可把任意生视频工作流接入本标准。

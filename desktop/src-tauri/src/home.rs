@@ -9,7 +9,7 @@
 //!   6. 首次启动且找到旧数据根 → **直接复用旧数据根，不复制**
 //!   7. 否则用默认根
 //!
-//! 默认根：`<主程序所在目录>\TingyinCanvasData` —— 与安装器的默认值逐字一致，也就是
+//! 默认根：`<主程序所在目录>\YunHaiCanvasData` —— 与安装器的默认值逐字一致，也就是
 //! 用户在第 5 页选的安装目录下面的第一层子目录。安装器会写指针，这条主要给「免安装
 //! 直接跑 exe」和「指针丢了」两种场景兜底。装在 Program Files（写不进去）或 debug
 //! 构建（exe 在 target/debug，数据写那里纯属噪音）时退到 `%USERPROFILE%\<同名>`。
@@ -34,7 +34,7 @@ pub const POINTER_FILE: &str = "data-dir.txt";
 
 /// 全新数据根的目录名，必须与 `installer-hooks.nsh` 的默认值逐字一致
 /// （`tests/test_core.py::DesktopHomeDefaultTests` 会校对两边）。
-pub const DATA_DIR_NAME: &str = "TingyinCanvasData";
+pub const DATA_DIR_NAME: &str = "YunHaiCanvasData";
 #[derive(Debug, Clone)]
 pub struct Home {
     pub path: PathBuf,
@@ -125,10 +125,10 @@ pub fn resolve(app: &AppHandle, cfg: &DesktopConfig) -> Result<Home, String> {
     })
 }
 
-/// 默认数据根：`<主程序所在目录>\TingyinCanvasData` —— 安装目录下面的一层子目录，
-/// 与安装器默认值（`installer-hooks.nsh` 的 `$INSTDIR\TingyinCanvasData`）一致。
+/// 默认数据根：`<主程序所在目录>\YunHaiCanvasData` —— 安装目录下面的一层子目录，
+/// 与安装器默认值（`installer-hooks.nsh` 的 `$INSTDIR\YunHaiCanvasData`）一致。
 ///
-/// 两种情况下退回 `%USERPROFILE%\TingyinCanvasData`：
+/// 两种情况下退回 `%USERPROFILE%\YunHaiCanvasData`：
 ///   - debug 构建：exe 在 `desktop/src-tauri/target/debug`，往那儿写数据只会让人以为
 ///     「画布丢了」，开发时自己也找不到；
 ///   - exe 所在目录写不进去：装到了 Program Files、或 exe 被放进只读介质。

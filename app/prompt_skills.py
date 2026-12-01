@@ -4,7 +4,7 @@
 
 为什么复用 `agent_pipelines` 的技能库，而不是另建一份
 ----------------------------------------------------
-听音已经有「流程步骤 → 技能（提示词配方）→ 厂商/模型」这一层，`skills` 就是
+云海已经有「流程步骤 → 技能（提示词配方）→ 厂商/模型」这一层，`skills` 就是
 用户可编辑的数据（data/agent_pipelines.json），助手聊天时也会把配方拼进上下文。
 提示词框是同一台机器上的第二个消费方：如果它再读一份独立文件，用户在设置页
 改了配方，提示词扩写却还在用旧版——两份事实来源必然漂移。
@@ -94,7 +94,7 @@ def parse_skill_md(text: str, fallback_id: str = "") -> dict[str, Any]:
     targets = _list(front.get("targets", ""))
     tasks = _list(front.get("tasks", ""))
     if targets:
-        # SKILL.md 按人类语言写 video/image；听音的 /api/prompt-tasks 内部把
+        # SKILL.md 按人类语言写 video/image；云海的 /api/prompt-tasks 内部把
         # 视频载体叫 h3。不映射的话视频技能的 targets 会是空，自动匹配会把它
         # 当成「通吃」，于是图片节点也会命中视频配方。
         alias = {"video": "h3", "h3": "h3", "image": "image"}

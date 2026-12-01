@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 沈听音 (tingyin-canvas contributors)
+Copyright (c) 2026 沈听音 (yunhai-canvas contributors)
 
 本文件只覆盖本目录（`examples/`）下的示例插件、示例数据与契约样例，
 不覆盖仓库其余部分 —— 核心代码见根目录 `LICENSE`（Apache License 2.0），

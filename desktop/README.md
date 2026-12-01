@@ -1,4 +1,4 @@
-# desktop/ — 听音画布 Windows 桌面板
+# desktop/ — 云海画布 Windows 桌面板
 
 Tauri 2 壳，只做「浏览器干不了」的事；画布业务仍全部在 `../app/` 与 `../static/`，本目录**不改它们一行**。
 
@@ -38,9 +38,9 @@ Tauri 2 壳，只做「浏览器干不了」的事；画布业务仍全部在 `.
 | 数据根（`SIMPLE_HOME`） | 见下面「数据根」一节，**不一定是** `%LOCALAPPDATA%` |
 | 后端日志 | `<数据根>\logs\desktop-backend.log` |
 | 工作流模板 | `<数据根>\workflows\`（`_spec`/`canvas` 随包播种，`imported`/`custom` 是用户的） |
-| 可替换后端 | `<数据根>\backend\tingyin-canvas-backend.exe`（有就优先用，见下节） |
-| 窗口状态 | `%APPDATA%\com.tingyin.canvas-lite\window-state.json`（上次关窗的样子） |
-| 窗口大小偏好 | `%APPDATA%\com.tingyin.canvas-lite\window-prefs.json`（设置里选的那一档） |
+| 可替换后端 | `<数据根>\backend\yunhai-canvas-backend.exe`（有就优先用，见下节） |
+| 窗口状态 | `%APPDATA%\com.yunhai.canvas-lite\window-state.json`（上次关窗的样子） |
+| 窗口大小偏好 | `%APPDATA%\com.yunhai.canvas-lite\window-prefs.json`（设置里选的那一档） |
 | 壳日志 | 控制台（debug 构建）；发布版走 stdout 重定向 |
 | 程序解析顺序 | `LIBTVS_BACKEND_EXE` → `<数据根>\backend\…exe` → `resources/backend/…exe` → 工程根 `.venv\Scripts\python.exe run.py`（仅 debug） |
 
@@ -96,13 +96,13 @@ Tauri 2 壳，只做「浏览器干不了」的事；画布业务仍全部在 `.
 
 ### 只改了业务代码：换后端目录即可，不用重装
 
-壳优先从 `<数据根>\backend\` 找后端。把新的冻结后端目录（`tingyin-canvas-backend.exe` +
+壳优先从 `<数据根>\backend\` 找后端。把新的冻结后端目录（`yunhai-canvas-backend.exe` +
 `_internal\`）解到 `<数据根>\backend\`，下次启动就生效：
 
 ```powershell
 .venv\Scripts\python.exe desktop\scripts\build_backend.py
 Copy-Item -Recurse -Force desktop\src-tauri\resources\backend\* `
-  "$env:LOCALAPPDATA\com.tingyin.canvas-lite\backend\"
+  "$env:LOCALAPPDATA\com.yunhai.canvas-lite\backend\"
 ```
 
 不需要管理员、不碰安装目录、用户数据一个字节都不动。壳自身改了还是得重装。
@@ -120,7 +120,7 @@ python desktop/scripts/build_winexe.py --updater --notes "这一版改了什么"
 
 # 2. 推到自己的服务器（按「先包后清单」的顺序传）
 python scripts/publish_update.py `
-  --host root@updates.example.com --dest /var/www/tingyin-canvas `
+  --host root@updates.example.com --dest /var/www/yunhai-canvas `
   --notes "这一版改了什么"
 ```
 
@@ -142,7 +142,7 @@ cd ..
 
 # 4. 推到自己的服务器
 .venv\Scripts\python.exe scripts\publish_update.py `
-  --host root@updates.example.com --dest /var/www/tingyin-canvas `
+  --host root@updates.example.com --dest /var/www/yunhai-canvas `
   --notes "这一版改了什么"
 ```
 
@@ -163,20 +163,20 @@ CI 也能发版：推 `v*` tag 走 `.github/workflows/build-winexe.yml`，
   "windows": {
     "share_url": "https://pan.quark.cn/s/xxxxxxxx",
     "passcode": "<你的提取码>",
-    "folder": "听音画布-分享版/windows安装包",
+    "folder": "云海画布-分享版/windows安装包",
     "latest": {
       "version": "0.2.3",
-      "file": "TingyinCanvas_0.2.3_x64-setup.exe",
+      "file": "YunHaiCanvas_0.2.3_x64-setup.exe",
       "size": 50377163,
       "sha256": "7816fa31…"
     },
-    "archive": [{"version": "0.2.2", "file": "TingyinCanvas_0.2.2_x64-setup.exe", "size": 50379823}]
+    "archive": [{"version": "0.2.2", "file": "YunHaiCanvas_0.2.2_x64-setup.exe", "size": 50379823}]
   }
 }
 ```
 
 - **位置**：网页版是仓库 `data/distribution.json`，桌面版是
-  `%LOCALAPPDATA%\com.tingyin.canvas\data\distribution.json`。第一次打开「关于」时自动
+  `%LOCALAPPDATA%\com.yunhai.canvas\data\distribution.json`。第一次打开「关于」时自动
   生成（`/api/dist?ensure_file=1`），之后只改这份文件，刷新页面即生效。
 - **发新版两步**：把新的 `-setup.exe` 传进网盘那个目录 → 把 `latest` 三行（版本 / 文件名 / 大小）
   换掉。`sha256` 不填也能用，填了 `dist_check` 会真的去算。
@@ -193,9 +193,9 @@ CI 也能发版：推 `v*` tag 走 `.github/workflows/build-winexe.yml`，
 ```
 tauri.conf.json → plugins.updater.endpoints[0]
         ↓ GET
-https://updates.example.com/tingyin-canvas/latest.json
+https://updates.example.com/yunhai-canvas/latest.json
         ↓ version 比大小 → platforms.windows-x86_64.url
-https://updates.example.com/tingyin-canvas/TingyinCanvas_0.2.0_x64-setup.exe
+https://updates.example.com/yunhai-canvas/YunHaiCanvas_0.2.0_x64-setup.exe
         ↓ 下载后拿内置公钥验 signature
 passive 静默安装
 ```
@@ -222,15 +222,15 @@ passive 静默安装
 `src/home.rs` 按顺序取第一个命中项：
 
 1. 环境变量 `LIBTVS_HOME`（测试 / 临时指到某处跑一次）；
-2. **指针文件** `%APPDATA%\com.tingyin.canvas\data-dir.txt` —— 安装向导里选的、
+2. **指针文件** `%APPDATA%\com.yunhai.canvas\data-dir.txt` —— 安装向导里选的、
    或设置页改的就是它；
 3. `backend.homeOverride`（编译期配置，调试用）；
-4. 应用数据目录里**已经有画布** → 继续用它（`%LOCALAPPDATA%\com.tingyin.canvas`，≤0.2.4 的老位置）；
+4. 应用数据目录里**已经有画布** → 继续用它（`%LOCALAPPDATA%\com.yunhai.canvas`，≤0.2.4 的老位置）；
 5. 默认根里**已经有画布** → 继续用它（0.2.6 起默认根是**安装目录下的一层**）：
-   - release：`<主程序所在目录>\TingyinCanvasData`，即 `%LOCALAPPDATA%\TingyinCanvas\TingyinCanvasData`
+   - release：`<主程序所在目录>\YunHaiCanvasData`，即 `%LOCALAPPDATA%\YunHaiCanvas\YunHaiCanvasData`
      这类「装在哪就在哪」的位置；
-   - 该目录写不进去（装到 Program Files、或 exe 放在只读介质）→ `%USERPROFILE%\TingyinCanvasData`；
-   - debug：直接 `%USERPROFILE%\TingyinCanvasData`（exe 在 `target\debug`，往那儿写数据纯属噪音）；
+   - 该目录写不进去（装到 Program Files、或 exe 放在只读介质）→ `%USERPROFILE%\YunHaiCanvasData`；
+   - debug：直接 `%USERPROFILE%\YunHaiCanvasData`（exe 在 `target\debug`，往那儿写数据纯属噪音）；
 6. `home.reuseLegacy=true` 且找到旧数据根 → **直接复用旧数据根，零拷贝**；
 7. 否则用默认根（同上）。
 
@@ -245,8 +245,8 @@ passive 静默安装
 | 情况 | 页面上的初值 |
 |---|---|
 | 已有指针文件（0.2.4+ 装过 / 设置页改过） | 数据目录预填指针里的路径，副标题写「已沿用上次的数据位置」——直接下一步就是沿用原配置 |
-| 无指针，但老位置已有画布（≤0.2.3 升上来） | 预填检测到的位置（先 `%USERPROFILE%\TingyinCanvasData`，再 `%LOCALAPPDATA%\com.tingyin.canvas`） |
-| 全新安装 | **`<安装目录>\TingyinCanvasData`**；改安装目录时数据目录自动跟着走 |
+| 无指针，但老位置已有画布（≤0.2.3 升上来） | 预填检测到的位置（先 `%USERPROFILE%\YunHaiCanvasData`，再 `%LOCALAPPDATA%\com.yunhai.canvas`） |
+| 全新安装 | **`<安装目录>\YunHaiCanvasData`**；改安装目录时数据目录自动跟着走 |
 
 静默安装不显示页面，`NSIS_HOOK_PREINSTALL` 用同一份解析逻辑（`TauriResolveDataDir`）
 算出同样的值 —— 两条路径共用一个函数，才不会各走一套默认值。
@@ -268,7 +268,7 @@ passive 静默安装
 为什么默认放进安装目录：安装器已经问过「装哪儿」，数据跟着放在同一棵树里，
 移动、备份、找素材都只有一个答案；卸载器对 `$INSTDIR` 只做非递归 `RMDir`，所以
 数据默认会被留下来，重装直接接上。只有用户勾了卸载器里的「删除应用数据」，
-`NSIS_HOOK_PREUNINSTALL` 才会清掉 `$INSTDIR\TingyinCanvasData`（用户把数据改到别处的，
+`NSIS_HOOK_PREUNINSTALL` 才会清掉 `$INSTDIR\YunHaiCanvasData`（用户把数据改到别处的，
 卸载器不碰 —— 那份不在它的判断范围里）。
 
 ### 运行中改数据目录
@@ -446,8 +446,8 @@ npx tauri build --config src-tauri\tauri.updater.conf.json
 `createUpdaterArtifacts` 单独放在 `tauri.updater.conf.json` 里，是因为它强制要求签名私钥：
 写进主配置会让每个没配密钥的人都编不出来。日常构建、内部测试包用上面不带 `--config` 的版本。
 
-产物：`desktop/src-tauri/target/release/bundle/nsis/TingyinCanvas_<版本>_x64-setup.exe`（约 46 MiB）；
-带 updater 时另有 `TingyinCanvas_<版本>_x64-setup.exe.sig`。Tauri 2 的 NSIS 更新包就是
+产物：`desktop/src-tauri/target/release/bundle/nsis/YunHaiCanvas_<版本>_x64-setup.exe`（约 46 MiB）；
+带 updater 时另有 `YunHaiCanvas_<版本>_x64-setup.exe.sig`。Tauri 2 的 NSIS 更新包就是
 `-setup.exe` 本身（安装器支持 `/S` 静默），只有 `createUpdaterArtifacts: "v1Compatible"`
 才会另出 `.nsis.zip`。
 
@@ -456,9 +456,9 @@ npx tauri build --config src-tauri\tauri.updater.conf.json
 | 后端体积 | 51 MB（onedir，含 static 3.1 MB + `workflows/{_spec,canvas}` + Python 运行时） |
 | 安装包 | 46.5 MiB（后端 51 MB + `vc_redist` 24.4 MB + WebView2 bootstrapper） |
 | 打包方式 | onedir：冷启 1 秒级；onefile 每次启动解压几十 MB，还会提高杀软误报率 |
-| 安装位置 | `%LOCALAPPDATA%\TingyinCanvas`（NSIS `currentUser`，不需要管理员） |
-| 数据位置 | `<安装目录>\TingyinCanvasData`（全新安装的默认值，安装时可改；升级沿用 `data-dir.txt` 里的原路径） |
-| 资源落地 | `<安装目录>\resources\backend\tingyin-canvas-backend.exe` + `_internal\`、`<安装目录>\resources\redist\`、`<安装目录>\resources\legal\` |
+| 安装位置 | `%LOCALAPPDATA%\YunHaiCanvas`（NSIS `currentUser`，不需要管理员） |
+| 数据位置 | `<安装目录>\YunHaiCanvasData`（全新安装的默认值，安装时可改；升级沿用 `data-dir.txt` 里的原路径） |
+| 资源落地 | `<安装目录>\resources\backend\yunhai-canvas-backend.exe` + `_internal\`、`<安装目录>\resources\redist\`、`<安装目录>\resources\legal\` |
 | 目标机前置 | 有 WebView2（Win11 自带；缺了由安装器联网装）、有 VC++ 2015-2022（缺了由安装器静默装） |
 
 ### `workflows/` 里哪些随包、哪些不随包
@@ -516,7 +516,7 @@ Tauri 的 NSIS 模板**默认不建桌面快捷方式**：
 - 该函数开头 `$UpdateMode = 1` 就 `Return` —— **覆盖安装必然没有桌面图标**。
 
 所以在 `NSIS_HOOK_POSTINSTALL` 里幂等补一次：`$DESKTOP` 与 `$SMPROGRAMS` 下的
-`听音画布.lnk`，只在缺失时创建（模板已建的 `TingyinCanvas.lnk` 也算存在，避免两个图标；
+`云海画布.lnk`，只在缺失时创建（模板已建的 `YunHaiCanvas.lnk` 也算存在，避免两个图标；
 用户主动删掉的不复活），主程序 exe 不在时不建指向空气的图标。
 
 ### 打不出去时的两个已知坑
@@ -551,34 +551,34 @@ Tauri 的 NSIS 模板**默认不建桌面快捷方式**：
 
 ### 装完没有主程序 exe：360 隔离（2026-11-22 实测）
 
-0.2.2 安装完成后 `C:\TingyinCanvas` 里只剩 `resources\` 与 `uninstall.exe`，主程序 exe 不见了。
+0.2.2 安装完成后 `C:\YunHaiCanvas` 里只剩 `resources\` 与 `uninstall.exe`，主程序 exe 不见了。
 `C:\$360Section` 里躺着四份**恰好 15,705,088 字节**的 `.q3q`（12:16 / 12:17 / 12:27 / 12:29），
 与该 exe 的字节数完全一致 —— 360 安全卫士把它当木马隔离了。换到
-`%LOCALAPPDATA%\Programs\TingyinCanvas` 同样被隔离，**不是安装路径的问题**，是这份未签名的
+`%LOCALAPPDATA%\Programs\YunHaiCanvas` 同样被隔离，**不是安装路径的问题**，是这份未签名的
 新二进制还没进 360 的云白名单（上一版 0.2.1 的 exe 活得好好的，因为已在白名单里）。
 
-处理：360 → 木马查杀 → 恢复区 → 勾选 `tingyin-canvas-desktop.exe` → 恢复并添加信任；
-或 360 → 设置 → 安全防护中心 → 信任列表 → 添加目录 `C:\TingyinCanvas`。改完再装一次。
+处理：360 → 木马查杀 → 恢复区 → 勾选 `yunhai-canvas-desktop.exe` → 恢复并添加信任；
+或 360 → 设置 → 安全防护中心 → 信任列表 → 添加目录 `C:\YunHaiCanvas`。改完再装一次。
 对外正式包必须签名（M3.5 §11.1），否则每个新版本都会被拦一遍。
 
 ### 装完桌面上没有图标：360 的「桌面图标保护」（2026-11-22 实测）
 
-安装器的 `NSIS_HOOK_POSTINSTALL` 会建 `听音画布.lnk`，逻辑本身没问题（0.2.3 起就在），但这台装了
+安装器的 `NSIS_HOOK_POSTINSTALL` 会建 `云海画布.lnk`，逻辑本身没问题（0.2.3 起就在），但这台装了
 360 的机器上**静默安装完两个位置都没有**。分开验过：
 
 | 检查 | 结果 |
 |---|---|
 | 安装目录下的探针 `tyc-probe.lnk`（同一次安装、同一个 `CreateShortcut`） | 建成了 |
 | `$INSTDIR` / `$DESKTOP` / `$SMPROGRAMS` 解析 | 全部正确（写进 `tyc-install-debug.txt`） |
-| 桌面 / 开始菜单的 `听音画布.lnk` | 都没有 |
+| 桌面 / 开始菜单的 `云海画布.lnk` | 都没有 |
 
 `CreateShortcut` 失败不返回错误，所以安装器 rc 仍是 0。结论是 360 在拦「程序往桌面放图标」，
 不是脚本或路径问题。
 
 兜底在壳里：`src/shortcut.rs` 在启动时（独立线程）用 `IShellLink` + `IPersistFile` 补建一次。
 **实测有效** —— 用户主动双击启动的进程，360 会放行：装完桌面仍无图标，启动一次程序后桌面与
-开始菜单都出现了 `听音画布.lnk`。同一个 exe 只试一次（标记
-`%APPDATA%\com.tingyin.canvas\shortcut-tried.txt`），用户手动删掉的图标不会被重新长出来；
+开始菜单都出现了 `云海画布.lnk`。同一个 exe 只试一次（标记
+`%APPDATA%\com.yunhai.canvas\shortcut-tried.txt`），用户手动删掉的图标不会被重新长出来；
 失败也写标记，免得每次启动都去碰安全软件的确认框。
 
 给用户的话术：**装完先双击一次程序，图标自己会出来**；在这台机器上还卡着，就去 360 的
@@ -595,23 +595,23 @@ Tauri 的 NSIS 模板**默认不建桌面快捷方式**：
 
 ```powershell
 # 静默装到独立目录（/D= 必须是最后一个参数且不加引号）
-& "…\bundle\nsis\TingyinCanvas_0.2.0_x64-setup.exe" /S /D=C:\Temp\libtvs-test
-# 起起来，确认窗口里是画布列表而不是白屏；日志在 %LOCALAPPDATA%\com.tingyin.canvas-lite\logs
+& "…\bundle\nsis\YunHaiCanvas_0.2.0_x64-setup.exe" /S /D=C:\Temp\libtvs-test
+# 起起来，确认窗口里是画布列表而不是白屏；日志在 %LOCALAPPDATA%\com.yunhai.canvas-lite\logs
 ```
 
 装完（或在任何一台用户机器上）第一件事是体检，别猜：
 
 ```powershell
-& "C:\Temp\libtvs-test\resources\backend\tingyin-canvas-backend.exe" --check
+& "C:\Temp\libtvs-test\resources\backend\yunhai-canvas-backend.exe" --check
 ```
 
 它一次说清：内置解释器、依赖是否完整、数据根在哪、端口谁占着、ComfyUI 通不通
 （通的话顺带报 GPU 与显存）、工作流缺哪些节点、云端渠道有没有配。
 `--json` 给机器读，`--quick` 跳过节点表核对。
 
-验收过的三条：窗口标题「听音 · 画布」、后端日志显示静态资源来自
-`<安装目录>\resources\backend\_internal\static`、关窗后 `tingyin-canvas-desktop.exe` 与
-`tingyin-canvas-backend.exe` 同时消失（Job Object）。
+验收过的三条：窗口标题「云海 · 画布」、后端日志显示静态资源来自
+`<安装目录>\resources\backend\_internal\static`、关窗后 `yunhai-canvas-desktop.exe` 与
+`yunhai-canvas-backend.exe` 同时消失（Job Object）。
 
 ⚠️ **不要对着「本来就有别的文件」的安装目录跑自带卸载器**：Tauri 的 NSIS 卸载会
 `RMDir /r $INSTDIR`，会把同一目录下不属于本应用的文件一起删掉。
@@ -627,5 +627,5 @@ Tauri 的 NSIS 模板**默认不建桌面快捷方式**：
 | `reveal_path` 报「路径不在允许范围内」 | 路径不在数据根/配置目录/工程根下面；这是设计行为 |
 | 双击图标没反应 | 已有实例在跑（单实例），到任务栏找窗口 |
 | 关窗后还有 python 在跑 | 那是你自己另起的后端（壳只杀自己拉起的），用 `--kill` 或任务管理器结束 |
-| 窗口位置跑到屏幕外 | 删掉 `%APPDATA%\com.tingyin.canvas-lite\window-state.json`，下次会居中 |
+| 窗口位置跑到屏幕外 | 删掉 `%APPDATA%\com.yunhai.canvas-lite\window-state.json`，下次会居中 |
 | 编译报找不到 tauri.conf.json | 必须在 `desktop/src-tauri/` 下执行 cargo |

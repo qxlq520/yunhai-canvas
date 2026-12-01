@@ -44,7 +44,7 @@ from . import __version__, config, diag, live_spec
 
 VERSION = 1
 SERVER_NAME = "listening-canvas"
-SERVER_TITLE = "听音 · 画布 MCP"
+SERVER_TITLE = "云海 · 画布 MCP"
 # 客户端报上来的协议版本我们照收（这三个都是已发布的正式版）；不认识的回最新版，
 # 由客户端自己决定要不要继续。
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")

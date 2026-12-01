@@ -66,7 +66,7 @@ pub fn run() {
             // 新窗回调要一个能跨线程持有的句柄，先克隆出来再交给闭包。
             let new_window_app = app.handle().clone();
             let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("听音 · 画布")
+                .title("云海 · 画布")
                 // 首窗默认 1280×800：1440×900 在 1080p 屏上占掉 94% 高，一开窗就贴边，
                 // 用户第一反应是「太大了」。具体开多大由设置里的「应用窗口大小」决定，
                 // 这里只是没选过时的地板。

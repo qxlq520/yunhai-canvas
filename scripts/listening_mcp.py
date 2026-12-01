@@ -17,7 +17,7 @@ from listening_bridge import SERVER_INFO, TOOLS, call_tool
 
 
 INSTRUCTIONS = (
-    "【听音画布】工具操作的是用户眼前这一屏画布（内存实时状态），不是磁盘文件。\n"
+    "【云海画布】工具操作的是用户眼前这一屏画布（内存实时状态），不是磁盘文件。\n"
     "① 改之前先读：canvas_state / canvas_selection / node_get，不要凭记忆操作。\n"
     "② 画布页没开时报错是正常的：先 canvas_open 打开，再重试；不要改用 REST 写工具硬写。\n"
     "③ 提示词必须写在生成节点自身（flow_create / flow_batch 已代劳）；"

@@ -1,4 +1,4 @@
-﻿; NSIS installer hook
+; NSIS installer hook
 ;
 ; 1) Install the VC++ 2015-2022 runtime when missing.
 ;
@@ -14,7 +14,7 @@
 ; Why: the app used to keep everything under %LOCALAPPDATA%. Users with a full system
 ; drive (or who keep media on another disk) had no way to move it, and re-installing
 ; silently kept the old hard-coded place. The chosen path is written to
-; %APPDATA%\com.tingyin.canvas\data-dir.txt, which the shell reads on start
+; %APPDATA%\com.yunhai.canvas\data-dir.txt, which the shell reads on start
 ; (home.rs, see POINTER_FILE there).
 ;
 ; Encoding of that file: **UTF-16LE with BOM**, exactly what FileWriteUTF16LE emits and
@@ -30,7 +30,7 @@
 ;      only runtime/port.txt), and pre-filling it made the wizard look like it was
 ;      still pointing at the old place.
 ;   2. no pointer, but canvases already sit in a default location -> pre-fill that.
-;   3. fresh machine -> $INSTDIR\TingyinCanvasData, i.e. one level below the install
+;   3. fresh machine -> $INSTDIR\YunHaiCanvasData, i.e. one level below the install
 ;      folder. Editing the install folder carries the data folder along until the user
 ;      types something else in it.
 ; Silent installs never show the page and resolve to the same value.
@@ -60,7 +60,7 @@
 ; desktop nor a start-menu shortcut.
 ;
 ; Strategy: idempotent top-up at the end of the install section; skip when a shortcut
-; already exists (including the template-named TingyinCanvas.lnk) so the user is not
+; already exists (including the template-named YunHaiCanvas.lnk) so the user is not
 ; given two icons, and so a shortcut the user deliberately deleted stays deleted.
 ;
 ; NOTE: this file is saved as UTF-8 **with BOM** on purpose. NSIS decides whether a
@@ -100,9 +100,9 @@ Var TauriPrevInstall
 Function TauriResolveDataDir
   StrCpy $TYC_HAS_POINTER "0"
   StrCpy $TYC_RESOLVED "1"
-  StrCpy $TYC_DATA_DIR "$PROFILE\TingyinCanvasData"
+  StrCpy $TYC_DATA_DIR "$PROFILE\YunHaiCanvasData"
   StrCmp "$INSTDIR" "" tyc_rd_default_done
-    StrCpy $TYC_DATA_DIR "$INSTDIR\TingyinCanvasData"
+    StrCpy $TYC_DATA_DIR "$INSTDIR\YunHaiCanvasData"
   tyc_rd_default_done:
 
   ; (a) 已有指针 = 升级。预填它，用户直接「下一步」就是沿用原配置。
@@ -111,9 +111,9 @@ Function TauriResolveDataDir
   ; 0.2.8 起多一道判断：指针指向的目录里既没有画布也没有素材，就当它不存在 ——
   ; 那是上一次测试安装留下的空白目录（现场有 C:\tyctest027\data 这种，只有
   ; runtime/port.txt），预填进来会让人以为「数据还在旧地方」。有数据一律照旧沿用。
-  IfFileExists "$APPDATA\com.tingyin.canvas\data-dir.txt" 0 tyc_rd_no_pointer
+  IfFileExists "$APPDATA\com.yunhai.canvas\data-dir.txt" 0 tyc_rd_no_pointer
     ClearErrors
-    FileOpen $0 "$APPDATA\com.tingyin.canvas\data-dir.txt" r
+    FileOpen $0 "$APPDATA\com.yunhai.canvas\data-dir.txt" r
     IfErrors tyc_rd_no_pointer
       FileReadUTF16LE $0 $1
       FileClose $0
@@ -123,17 +123,17 @@ Function TauriResolveDataDir
       IfFileExists "$1\data\canvases\*.json" tyc_rd_no_pointer 0
       IfFileExists "$1\assets\*.*" tyc_rd_no_pointer 0
       DetailPrint "Previous data dir is empty, using the clean default"
-      StrCpy $TYC_DATA_DIR "$INSTDIR\TingyinCanvasData"
+      StrCpy $TYC_DATA_DIR "$INSTDIR\YunHaiCanvasData"
       StrCpy $TYC_HAS_POINTER "0"
   tyc_rd_no_pointer:
 
   ; (b) 无指针：老默认位置（0.2.5 之前）有画布就沿用，别把用户带到空目录。
-  ; **不再认 %LOCALAPPDATA%\com.tingyin.canvas** —— 那是早期 bundleid 目录，向导里
-  ; 显示成 `C:\Users\<name>\AppData\Local\com.tingyin.canvas`，用户读不出这是什么
+  ; **不再认 %LOCALAPPDATA%\com.yunhai.canvas** —— 那是早期 bundleid 目录，向导里
+  ; 显示成 `C:\Users\<name>\AppData\Local\com.yunhai.canvas`，用户读不出这是什么
   ; （现场就是被这一条预填的，反馈「不要随机目录」）。
   StrCmp $TYC_HAS_POINTER "1" tyc_rd_done
-  IfFileExists "$PROFILE\TingyinCanvasData\data\canvases\*.json" 0 tyc_rd_done
-    StrCpy $TYC_DATA_DIR "$PROFILE\TingyinCanvasData"
+  IfFileExists "$PROFILE\YunHaiCanvasData\data\canvases\*.json" 0 tyc_rd_done
+    StrCpy $TYC_DATA_DIR "$PROFILE\YunHaiCanvasData"
   tyc_rd_done:
 FunctionEnd
 
@@ -219,7 +219,7 @@ Function TauriLocPageCreate
   Pop $0
   ${NSD_OnClick} $0 TauriBrowseData
 
-  ${NSD_CreateLabel} 0 62u 100% 12u "数据目录默认在安装目录下的 TingyinCanvasData。"
+  ${NSD_CreateLabel} 0 62u 100% 12u "数据目录默认在安装目录下的 YunHaiCanvasData。"
   Pop $0
   ${NSD_CreateLabel} 0 74u 100% 12u "升级沿用上次的位置；卸载默认保留数据。"
   Pop $0
@@ -256,16 +256,16 @@ Function TauriBrowseData
   ${NSD_SetText} $TauriDataEdit "$0"
 FunctionEnd
 
-; 安装目录改动 → 数据目录若还等于「旧安装目录\TingyinCanvasData」就跟着走。
+; 安装目录改动 → 数据目录若还等于「旧安装目录\YunHaiCanvasData」就跟着走。
 ; 用户自己填过数据目录（或它是指针里的旧位置）时不跟随 —— 那是他的选择。
 Function TauriInstallChanged
   ${NSD_GetText} $TauriInstallEdit $0
   ${NSD_GetText} $TauriDataEdit $1
   StrCmp $1 "" 0 tyc_lc_compare
-    StrCpy $1 "$TauriPrevInstall\TingyinCanvasData"
+    StrCpy $1 "$TauriPrevInstall\YunHaiCanvasData"
   tyc_lc_compare:
-  StrCmp $1 "$TauriPrevInstall\TingyinCanvasData" 0 tyc_lc_done
-    ${NSD_SetText} $TauriDataEdit "$0\TingyinCanvasData"
+  StrCmp $1 "$TauriPrevInstall\YunHaiCanvasData" 0 tyc_lc_done
+    ${NSD_SetText} $TauriDataEdit "$0\YunHaiCanvasData"
   tyc_lc_done:
   StrCpy $TauriPrevInstall "$0"
 FunctionEnd
@@ -277,27 +277,27 @@ Function TauriLocPageLeave
     StrCpy $0 "$INSTDIR"
   ${EndIf}
   ${If} $1 == ""
-    StrCpy $1 "$0\TingyinCanvasData"
+    StrCpy $1 "$0\YunHaiCanvasData"
   ${EndIf}
-  ; 兜底联动：用户改过安装目录，但数据目录还停在「进入页面时的安装目录\TingyinCanvasData」
+  ; 兜底联动：用户改过安装目录，但数据目录还停在「进入页面时的安装目录\YunHaiCanvasData」
   ; —— 说明他没有单独指定过数据位置，那就跟着安装目录走。OnChange 在真实键盘输入时
   ; 会实时更新，这条覆盖通知没到的情况（程序化改文本不触发 EN_CHANGE，实测复现）。
-  StrCmp $1 "$TauriPrevInstall\TingyinCanvasData" 0 tyc_ll_no_follow
-    StrCpy $1 "$0\TingyinCanvasData"
+  StrCmp $1 "$TauriPrevInstall\YunHaiCanvasData" 0 tyc_ll_no_follow
+    StrCpy $1 "$0\YunHaiCanvasData"
   tyc_ll_no_follow:
   ; 盘符检查：相对路径能过这一页，却会在文件复制那一步才失败，那时候提示离原因太远。
   StrCpy $2 "$0" 1
   StrCpy $3 "$0" 1 1
   ${If} $2 == ""
   ${OrIf} $3 != ":"
-    MessageBox MB_ICONEXCLAMATION "安装目录要选完整路径，例如 D:\TingyinCanvas。"
+    MessageBox MB_ICONEXCLAMATION "安装目录要选完整路径，例如 D:\YunHaiCanvas。"
     Abort
   ${EndIf}
   StrCpy $2 "$1" 1
   StrCpy $3 "$1" 1 1
   ${If} $2 == ""
   ${OrIf} $3 != ":"
-    MessageBox MB_ICONEXCLAMATION "数据目录要选完整路径，例如 D:\TingyinCanvasData。"
+    MessageBox MB_ICONEXCLAMATION "数据目录要选完整路径，例如 D:\YunHaiCanvasData。"
     Abort
   ${EndIf}
   StrCpy $INSTDIR "$0"
@@ -317,13 +317,13 @@ FunctionEnd
   ClearErrors
   CreateDirectory "$TYC_DATA_DIR"
   ${If} ${Errors}
-    StrCpy $TYC_DATA_DIR "$PROFILE\TingyinCanvasData"
+    StrCpy $TYC_DATA_DIR "$PROFILE\YunHaiCanvasData"
     CreateDirectory "$TYC_DATA_DIR"
   ${EndIf}
 
-  CreateDirectory "$APPDATA\com.tingyin.canvas"
+  CreateDirectory "$APPDATA\com.yunhai.canvas"
   ClearErrors
-  FileOpen $0 "$APPDATA\com.tingyin.canvas\data-dir.txt" w
+  FileOpen $0 "$APPDATA\com.yunhai.canvas\data-dir.txt" w
   ${IfNot} ${Errors}
     FileWriteUTF16LE /BOM $0 "$TYC_DATA_DIR"
     FileClose $0
@@ -360,25 +360,25 @@ FunctionEnd
 
   ; 模板（CreateOrUpdateDesktopShortcut / ...StartMenuShortcut）建的是英文名
   ; ${PRODUCTNAME}.lnk，本文件的兜底建的是中文名 —— 两份指向同一个 exe，桌面上就是
-  ; 两个同图标的快捷方式（0.2.7 实测：听音画布 + TingyinCa...）。
+  ; 两个同图标的快捷方式（0.2.7 实测：云海画布 + TingyinCa...）。
   ; 保留模板那份（它带 AppUserModelId，任务栏分组才对），覆盖成中文名。
   IfFileExists "$R5\${PRODUCTNAME}.lnk" 0 tyc_sc_desk_merge_done
-    Delete "$R5\听音画布.lnk"
-    Rename "$R5\${PRODUCTNAME}.lnk" "$R5\听音画布.lnk"
+    Delete "$R5\云海画布.lnk"
+    Rename "$R5\${PRODUCTNAME}.lnk" "$R5\云海画布.lnk"
   tyc_sc_desk_merge_done:
 
   IfFileExists "$R7\${PRODUCTNAME}.lnk" 0 tyc_sc_sm_merge_done
-    Delete "$R7\听音画布.lnk"
-    Rename "$R7\${PRODUCTNAME}.lnk" "$R7\听音画布.lnk"
+    Delete "$R7\云海画布.lnk"
+    Rename "$R7\${PRODUCTNAME}.lnk" "$R7\云海画布.lnk"
   tyc_sc_sm_merge_done:
 
-  IfFileExists "$R5\听音画布.lnk" tyc_sc_sm 0
+  IfFileExists "$R5\云海画布.lnk" tyc_sc_sm 0
     DetailPrint "Creating desktop shortcut..."
-    CreateShortcut "$R5\听音画布.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    CreateShortcut "$R5\云海画布.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
   tyc_sc_sm:
-  IfFileExists "$R7\听音画布.lnk" tyc_sc_done 0
+  IfFileExists "$R7\云海画布.lnk" tyc_sc_done 0
     DetailPrint "Creating start menu shortcut..."
-    CreateShortcut "$R7\听音画布.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    CreateShortcut "$R7\云海画布.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
   tyc_sc_done:
 
   DetailPrint "Data directory: $TYC_DATA_DIR"
@@ -400,8 +400,8 @@ FunctionEnd
   StrCmp $DeleteAppDataCheckboxState "1" 0 tyc_un_done
   StrCmp $UpdateMode "1" tyc_un_done
   StrCmp "$INSTDIR" "" tyc_un_done
-    DetailPrint "Removing data directory $INSTDIR\TingyinCanvasData"
-    RMDir /r "$INSTDIR\TingyinCanvasData"
+    DetailPrint "Removing data directory $INSTDIR\YunHaiCanvasData"
+    RMDir /r "$INSTDIR\YunHaiCanvasData"
   tyc_un_done:
 
   ; ---- 快捷方式 ----
@@ -409,7 +409,7 @@ FunctionEnd
   ; （$UpdateMode=1）时不动，否则升级完桌面图标会凭空消失。
   StrCmp $UpdateMode "1" tyc_un_lnk_done
   SetShellVarContext current
-  Delete "$DESKTOP\听音画布.lnk"
-  Delete "$SMPROGRAMS\听音画布.lnk"
+  Delete "$DESKTOP\云海画布.lnk"
+  Delete "$SMPROGRAMS\云海画布.lnk"
   tyc_un_lnk_done:
 !macroend

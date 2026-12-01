@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""把 Python 后端打成 `tingyin-canvas-backend.exe`（PyInstaller onedir），供 Tauri 打包进安装包。
+"""把 Python 后端打成 `yunhai-canvas-backend.exe`（PyInstaller onedir），供 Tauri 打包进安装包。
 
 用法（在工程根执行）：
   .venv\\Scripts\\python.exe desktop\\scripts\\build_backend.py            # 构建 + 复制到 resources
   .venv\\Scripts\\python.exe desktop\\scripts\\build_backend.py --check    # 构建后自检（起进程探端口）
 
 产物：
-  desktop/src-tauri/resources/backend/tingyin-canvas-backend.exe
+  desktop/src-tauri/resources/backend/yunhai-canvas-backend.exe
   desktop/src-tauri/resources/backend/_internal/...
 壳的 `resolve_command()` 找的就是这个 exe（见 src-tauri/src/backend.rs）。
 
@@ -37,7 +37,7 @@ DIST_DIR = BUILD_DIR / "dist"
 WORK_DIR = BUILD_DIR / "work"
 RESOURCES = DESKTOP / "src-tauri" / "resources" / "backend"
 ENTRY = DESKTOP / "scripts" / "backend_entry.py"
-EXE_NAME = "tingyin-canvas-backend"
+EXE_NAME = "yunhai-canvas-backend"
 
 # 运行时按 config.ROOT / STATIC_DIR 读的资源，必须随包（否则冻结后 ROOT 指向 _internal，
 # 里面没有 static 就是一片 404）。

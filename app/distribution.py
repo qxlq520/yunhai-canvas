@@ -19,8 +19,8 @@ README、发布记录和人的记忆里，于是每换一次包就要改若干�
       "windows": {
         "share_url": "https://pan.quark.cn/s/xxxxxxxx",
         "passcode": "<你的提取码>",
-        "folder": "听音画布-分享版/windows安装包",
-        "latest": {"version": "0.2.3", "file": "TingyinCanvas_0.2.3_x64-setup.exe",
+        "folder": "云海画布-分享版/windows安装包",
+        "latest": {"version": "0.2.3", "file": "YunHaiCanvas_0.2.3_x64-setup.exe",
                    "size": 50377163, "sha256": "…", "released_at": "2026-11-22 12:25"},
         "archive": [{"version": "0.2.2", "file": "…", "size": 50379823}],
         "notes": ""
@@ -52,7 +52,7 @@ DEFAULTS: dict[str, Any] = {
         # 这里只留一个显然不可用的占位地址，开源后不能把作者的网盘链接写进代码里。
         "share_url": "https://pan.quark.cn/s/xxxxxxxx",
         "passcode": "",
-        "folder": "听音画布-分享版/windows安装包",
+        "folder": "云海画布-分享版/windows安装包",
         # size / sha256 留空表示「未知」：写死在代码里会和真实产物差几十字节
         # （改这几行本身就会改变包内容），于是永远对不上。发版后用
         # `scripts/dist_check.py --write` 把真实值写进 data/distribution.json（用户数据，
@@ -61,15 +61,15 @@ DEFAULTS: dict[str, Any] = {
             # 跟着 app.__version__ 走，不再手改：这一版漏改过一次（代码 0.2.6、
             # 默认值还写着 0.2.5），设置页就会挂着一份对不上的包。
             "version": __version__,
-            "file": f"TingyinCanvas_{__version__}_x64-setup.exe",
+            "file": f"YunHaiCanvas_{__version__}_x64-setup.exe",
             "size": 0,
             "sha256": "",
             "released_at": "",
         },
         "archive": [
-            {"version": "0.2.3", "file": "TingyinCanvas_0.2.3_x64-setup.exe", "size": 50377163},
-            {"version": "0.2.2", "file": "TingyinCanvas_0.2.2_x64-setup.exe", "size": 50379823},
-            {"version": "0.2.1", "file": "TingyinCanvas_0.2.1_x64-setup.exe", "size": 50321382},
+            {"version": "0.2.3", "file": "YunHaiCanvas_0.2.3_x64-setup.exe", "size": 50377163},
+            {"version": "0.2.2", "file": "YunHaiCanvas_0.2.2_x64-setup.exe", "size": 50379823},
+            {"version": "0.2.1", "file": "YunHaiCanvas_0.2.1_x64-setup.exe", "size": 50321382},
         ],
         "notes": "",
     }

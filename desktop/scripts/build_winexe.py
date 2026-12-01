@@ -21,7 +21,7 @@
   * 步骤 2 可用 --skip-backend 跳过（后端没改、只改壳时省 1~2 分钟）；
   * NSIS 工具集缺失 / 网络受限时 tauri build 会自己下，国内断 TLS 的话
     见 desktop/README.md「预置 NSIS 工具集」一节手工预置；
-  * 产物：desktop/src-tauri/target/release/bundle/nsis/TingyinCanvas_<版本>_x64-setup.exe
+  * 产物：desktop/src-tauri/target/release/bundle/nsis/YunHaiCanvas_<版本>_x64-setup.exe
     （--updater 时另有 .sig 与 latest.json）。
 """
 from __future__ import annotations
@@ -136,7 +136,7 @@ def main() -> int:
 
     setups = sorted(NSIS_DIR.glob("*setup.exe"), key=lambda p: p.stat().st_mtime)
     print("\n[build-winexe] 完成。产物：")
-    for p in NSIS_DIR.glob(f"TingyinCanvas_{conf_version()}*"):
+    for p in NSIS_DIR.glob(f"YunHaiCanvas_{conf_version()}*"):
         size = p.stat().st_size / 1024 / 1024
         unit = "MiB" if size > 1 else "KiB"
         print(f"  {p.name}  {size:.1f} {unit}")

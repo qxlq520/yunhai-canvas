@@ -1,12 +1,12 @@
-# 听音 Canvas
+# 云海 Canvas
 
-![听音 Canvas：每个镜头一张卡，连线表示用了哪张参考图](docs/images/home.webp)
+![云海 Canvas：每个镜头一张卡，连线表示用了哪张参考图](docs/images/home.webp)
 
-**听音 Canvas 是一款面向 AI 视频创作的开源无限画布工作台。**
+**云海 Canvas 是一款面向 AI 视频创作的开源无限画布工作台。**
 
 **👉 在线体验：[demo.oneops.top](https://demo.oneops.top/)** — 不用装、不用注册，浏览器直接开一个画布试。
 
-**⬇️ Windows 桌面版：[夸克网盘下载](https://pan.quark.cn/s/14fcc3710ebd)**（提取码 `9wnH`）— 不用装 Python、不用命令行，双击安装包就能用。网盘里看 `听音画布-版本专用/windows安装包`，按版本号挑最新的那个；装法与升级见 [DESKTOP.md](docs/DESKTOP.md)。
+**⬇️ Windows 桌面版：[夸克网盘下载](https://pan.quark.cn/s/14fcc3710ebd)**（提取码 `9wnH`）— 不用装 Python、不用命令行，双击安装包就能用。网盘里看 `云海画布-版本专用/windows安装包`，按版本号挑最新的那个；装法与升级见 [DESKTOP.md](docs/DESKTOP.md)。
 
 ![Version](https://img.shields.io/badge/version-0.2.41-6366f1)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)
@@ -131,7 +131,7 @@ pip install -r requirements.txt
 数据默认落在仓库内 `data/` `assets/` `logs/`（已 gitignore）。长期使用建议搬到仓库外：
 
 ```bat
-setx SIMPLE_HOME "%LOCALAPPDATA%\tingyin-canvas"
+setx SIMPLE_HOME "%LOCALAPPDATA%\yunhai-canvas"
 ```
 
 **第一次打开模板在、但生成不出图？** 这不是坏了：模板写的是占位符文件名，权重要自己下载并放到对应目录，再用 `.env` 的 `SIMPLE_MODEL_MAP` 映射。详见 [DEPENDENCIES.md](docs/DEPENDENCIES.md)。只想当画布和资产库用就设 `SIMPLE_GENERATION_ENABLED=0`。
@@ -167,7 +167,7 @@ setx SIMPLE_HOME "%LOCALAPPDATA%\tingyin-canvas"
 | 跑法 | 启动 | 界面 | 适合 |
 | --- | --- | --- | --- |
 | 终端 / 浏览器 | `python run.py` | 系统浏览器 | 开发、局域网、服务器 |
-| 桌面壳 | [TingyinCanvas 安装包](https://pan.quark.cn/s/14fcc3710ebd)（夸克网盘，提取码 `9wnH`） | 独立窗口 | 交付给不碰命令行的用户 |
+| 桌面壳 | [YunHaiCanvas 安装包](https://pan.quark.cn/s/14fcc3710ebd)（夸克网盘，提取码 `9wnH`） | 独立窗口 | 交付给不碰命令行的用户 |
 | Agent / MCP | 设置里打开 MCP 服务 | 无界面 | Claude Desktop、Cursor、WorkBuddy |
 
 三种方式跑的是**同一套后端，只换外壳**：桌面版启动前先探测端口，已有实例在跑就直接复用；关窗口时只回收它自己拉起的进程。桌面版端口固定 `3200`（被占用时在 3200–3209 内顺延），配在 MCP 客户端里的地址不会因为重启或升级失效。安装与升级见 [DESKTOP.md](docs/DESKTOP.md)。

@@ -204,7 +204,7 @@ SIMPLE_COMFY_MODEL_MIRROR=https://hf-mirror.com
 
 **Q：数据都在哪**
 
-`<数据根>` 下的 `data/` `assets/` `logs/`。默认是仓库目录（桌面版是 `%LOCALAPPDATA%\com.tingyin.canvas`）。
+`<数据根>` 下的 `data/` `assets/` `logs/`。默认是仓库目录（桌面版是 `%LOCALAPPDATA%\com.yunhai.canvas`）。
 
 **Q：怎么整体迁移到另一台机器**
 

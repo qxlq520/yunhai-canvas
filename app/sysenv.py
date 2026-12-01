@@ -63,12 +63,12 @@ def norm_key(path: Path | str) -> str:
     return os.path.normcase(os.path.normpath(str(path)))
 
 
-def user_data_home(app_name: str = "tingyin-canvas") -> Path:
+def user_data_home(app_name: str = "yunhai-canvas") -> Path:
     """按平台约定给出用户级数据目录（SIMPLE_HOME 的建议值）。
 
-    - Windows: ``%LOCALAPPDATA%\\tingyin-canvas``
-    - macOS:   ``~/Library/Application Support/tingyin-canvas``
-    - Linux:   ``$XDG_DATA_HOME/tingyin-canvas`` 或 ``~/.local/share/tingyin-canvas``
+    - Windows: ``%LOCALAPPDATA%\\yunhai-canvas``
+    - macOS:   ``~/Library/Application Support/yunhai-canvas``
+    - Linux:   ``$XDG_DATA_HOME/yunhai-canvas`` 或 ``~/.local/share/yunhai-canvas``
     """
     if IS_WINDOWS:
         base = os.getenv("LOCALAPPDATA") or os.getenv("APPDATA")
@@ -83,7 +83,7 @@ def user_data_home(app_name: str = "tingyin-canvas") -> Path:
     return Path.home() / ".local" / "share" / app_name
 
 
-def user_config_home(app_name: str = "tingyin-canvas") -> Path:
+def user_config_home(app_name: str = "yunhai-canvas") -> Path:
     """按平台约定给出用户级配置目录（文档与 doctor 用）。"""
     if IS_WINDOWS:
         base = os.getenv("APPDATA")

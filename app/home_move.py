@@ -2,7 +2,7 @@
 """数据根搬家：把画布 / 素材 / 素材库索引整份复制到新目录。
 
 谁在用：桌面版「设置 → 关于 → 数据目录 → 更改」。安装时选的数据目录写进
-`%APPDATA%\\com.tingyin.canvas\\data-dir.txt`，壳启动时读它决定 `SIMPLE_HOME`；
+`%APPDATA%\\com.yunhai.canvas\\data-dir.txt`，壳启动时读它决定 `SIMPLE_HOME`；
 运行中改路径要三件事按顺序做，缺一件都会让用户以为数据丢了：
 
 1. **复制**（这个模块）：新目录里得先有东西，否则切过去就是一片空白；

@@ -563,7 +563,7 @@ def export_document(canvas: dict) -> dict:
         "format": "storyboard-canvas",
         "version": 2,
         "exported_at": now_ms(),
-        "generator": {"app": "tingyin-canvas", "surface": "h3"},
+        "generator": {"app": "yunhai-canvas", "surface": "h3"},
         "nodeTypes": node_spec.embed(node_spec.used_ids(body.get("nodes"))),
         "canvas": body,
     }

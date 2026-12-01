@@ -431,12 +431,12 @@ async def export_all(kind: str = "h3", project: str = "", canvas_ids: str = ""):
     if stats.get("scope") == "canvas":
         safe_title = re.sub(r'[\\/:*?"<>|\r\n\t]+', "-",
                             str(stats.get("canvas_title") or "canvas").strip()).strip(" .")[:40]
-        filename = f"tingyin-canvas-{safe_title or 'canvas'}-{stamp}.zip"
+        filename = f"yunhai-canvas-{safe_title or 'canvas'}-{stamp}.zip"
     elif str(project or "").strip():
         safe_project = re.sub(r'[\\/:*?"<>|\r\n\t]+', "-", project.strip()).strip(" .")[:40]
-        filename = f"tingyin-canvas-project-{safe_project or 'project'}-{stamp}.zip"
+        filename = f"yunhai-canvas-project-{safe_project or 'project'}-{stamp}.zip"
     else:
-        filename = f"tingyin-canvas-{safe_kind}-{stamp}.zip"
+        filename = f"yunhai-canvas-{safe_kind}-{stamp}.zip"
     # 响应头只能放 latin-1：项目名可能是中文，这里必须转义成纯 ASCII 的 \uXXXX
     headers = {"X-Export-Stats": json.dumps(stats, ensure_ascii=True)}
     return FileResponse(

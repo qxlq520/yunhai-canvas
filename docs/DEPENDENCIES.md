@@ -98,7 +98,7 @@ SIMPLE_MODEL_MAP={"model-qwen21-unet-1.safetensors":"qwen_image_2.1_turbo_fp8.sa
 ```
 
 改完**重启服务**（桌面版退出重开）。`SIMPLE_HOME` 在哪：
-- 桌面版：`%LOCALAPPDATA%\com.tingyin.canvas`
+- 桌面版：`%LOCALAPPDATA%\com.yunhai.canvas`
 - `python run.py`：仓库根（不设 `SIMPLE_HOME` 时）
 
 ### 4.3 默认模板用到的全部占位符

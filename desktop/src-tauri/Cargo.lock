@@ -4286,7 +4286,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tingyin-canvas-desktop"
+name = "yunhai-canvas-desktop"
 version = "0.2.41"
 dependencies = [
  "base64 0.23.1",

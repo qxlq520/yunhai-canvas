@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""听音 冒烟测试（标准库 unittest，不依赖 pytest）。
+"""云海 冒烟测试（标准库 unittest，不依赖 pytest）。
 
 覆盖：页面 / 画布 CRUD 与 409 冲突 / 命名版本 / 单画布导出导入 /
 全量 zip 导出与导入任务 / 上传与媒体访问 / 剪贴板 / 版本模式 /
@@ -1191,7 +1191,7 @@ class ProjectTransferTests(Base):
         self.assertEqual(stats["canvases"], 1)
         self.assertEqual(stats["assets"], 2)
         self.assertEqual(stats["canvas_title"], "单画布全内容")
-        self.assertIn("tingyin-canvas-", res.headers.get("content-disposition", ""))
+        self.assertIn("yunhai-canvas-", res.headers.get("content-disposition", ""))
         with zipfile.ZipFile(io.BytesIO(res.content)) as archive:
             files = archive.namelist()
             manifest = json.loads(archive.read("manifest.json"))
@@ -9777,7 +9777,7 @@ class DefaultTemplateShipTests(unittest.TestCase):
         """
         import importlib.util
 
-        exe = self.root / "desktop/src-tauri/resources/backend/tingyin-canvas-backend.exe"
+        exe = self.root / "desktop/src-tauri/resources/backend/yunhai-canvas-backend.exe"
         if not exe.is_file():
             self.skipTest("没有冻结包（desktop/scripts/build_backend.py 还没跑）")
         spec = importlib.util.spec_from_file_location(
@@ -14264,9 +14264,9 @@ class HomeMoveTests(unittest.TestCase):
 class DesktopHomeDefaultTests(unittest.TestCase):
     """安装器与壳的「默认数据根」必须逐字一致 —— 跨语言常量，编译器帮不上忙。
 
-    两处各自演进过：安装器默认 `%LOCALAPPDATA%\\com.tingyin.canvas`（隐藏目录），
+    两处各自演进过：安装器默认 `%LOCALAPPDATA%\\com.yunhai.canvas`（隐藏目录），
     壳默认 `app_local_data_dir`（同一个地方）。0.2.5 改成用户可见的
-    `%USERPROFILE%\\TingyinCanvasData`，最怕的就是只改一边：装完落在 A、直接跑 exe
+    `%USERPROFILE%\\YunHaiCanvasData`，最怕的就是只改一边：装完落在 A、直接跑 exe
     落在 B，用户会看到两套画布。0.2.6 起默认根是「安装目录下的一层」。
 
     第二个主题是**交互**：0.2.5/0.2.6 在点「安装」之后弹一个选文件夹的框，用户读成
@@ -14288,15 +14288,15 @@ class DesktopHomeDefaultTests(unittest.TestCase):
     def test_default_dir_name_matches_both_sides(self):
         """默认数据根 = 安装目录里的一层，两边必须同一个名字。
 
-        0.2.6 起默认值从 `%USERPROFILE%\\TingyinCanvasData` 改成
-        `$INSTDIR\\TingyinCanvasData`（安装目录下的一层子目录），壳侧对应
+        0.2.6 起默认值从 `%USERPROFILE%\\YunHaiCanvasData` 改成
+        `$INSTDIR\\YunHaiCanvasData`（安装目录下的一层子目录），壳侧对应
         「主程序所在目录 + 同名子目录」。名字写错一边，装完落在 A、直接跑 exe
         落在 B，用户就会看到两套画布。
         """
         m = re.search(r'DATA_DIR_NAME:\s*&str\s*=\s*"([^"]+)"', self.rs)
         self.assertIsNotNone(m, "home.rs 里找不到 DATA_DIR_NAME")
         name = m.group(1)
-        self.assertEqual(name, "TingyinCanvasData")
+        self.assertEqual(name, "YunHaiCanvasData")
         # 安装器：默认值从 $INSTDIR 派生（$PROFILE 只是 $INSTDIR 为空时的兜底）
         self.assertIn(f'StrCpy $TYC_DATA_DIR "$INSTDIR\\{name}"', self.nsh)
         # 壳：默认根取主程序所在目录，而不是用户目录
@@ -14341,7 +14341,7 @@ class DesktopHomeDefaultTests(unittest.TestCase):
         body = self.nsh[start:self.nsh.index("!macroend", start)]
         self.assertIn('StrCmp $DeleteAppDataCheckboxState "1"', body)
         self.assertIn('StrCmp $UpdateMode "1"', body)
-        self.assertIn('RMDir /r "$INSTDIR\\TingyinCanvasData"', body)
+        self.assertIn('RMDir /r "$INSTDIR\\YunHaiCanvasData"', body)
         # 只出现这一条 RMDir /r：没有对其它路径的递归删除
         self.assertEqual(body.count("RMDir /r"), 1)
 
@@ -14363,8 +14363,8 @@ class DesktopHomeDefaultTests(unittest.TestCase):
         """
         leave = self.nsh[self.nsh.index("Function TauriLocPageLeave"):
                          self.nsh.index("FunctionEnd", self.nsh.index("Function TauriLocPageLeave"))]
-        self.assertIn('StrCmp $1 "$TauriPrevInstall\\TingyinCanvasData"', leave)
-        self.assertIn('StrCpy $1 "$0\\TingyinCanvasData"', leave)
+        self.assertIn('StrCmp $1 "$TauriPrevInstall\\YunHaiCanvasData"', leave)
+        self.assertIn('StrCpy $1 "$0\\YunHaiCanvasData"', leave)
         self.assertIn('StrCpy $INSTDIR "$0"', leave)
 
     def test_custom_template_is_wired_in_config(self):
@@ -15646,16 +15646,16 @@ class DistCheckTests(unittest.TestCase):
         spec.loader.exec_module(self.dc)
 
     def test_dupe_suffix_detected(self):
-        name = "TingyinCanvas_0.2.38_x64-setup.exe"
-        self.assertTrue(self.dc._is_dupe_name(name, "TingyinCanvas_0.2.38_x64-setup(1).exe"))
-        self.assertTrue(self.dc._is_dupe_name(name, "TingyinCanvas_0.2.38_x64-setup(12).exe"))
+        name = "YunHaiCanvas_0.2.38_x64-setup.exe"
+        self.assertTrue(self.dc._is_dupe_name(name, "YunHaiCanvas_0.2.38_x64-setup(1).exe"))
+        self.assertTrue(self.dc._is_dupe_name(name, "YunHaiCanvas_0.2.38_x64-setup(12).exe"))
 
     def test_other_versions_and_odd_suffixes_are_not_dupes(self):
-        name = "TingyinCanvas_0.2.38_x64-setup.exe"
-        for other in ("TingyinCanvas_0.2.38_x64-setup.exe",          # 正主不算残留
-                      "TingyinCanvas_0.2.37_x64-setup(1).exe",       # 别的版本的重名
-                      "TingyinCanvas_0.2.38_x64-setup-x.exe",        # 后缀不是数字
-                      "TingyinCanvas_0.2.38_x64-setup(1).zip"):
+        name = "YunHaiCanvas_0.2.38_x64-setup.exe"
+        for other in ("YunHaiCanvas_0.2.38_x64-setup.exe",          # 正主不算残留
+                      "YunHaiCanvas_0.2.37_x64-setup(1).exe",       # 别的版本的重名
+                      "YunHaiCanvas_0.2.38_x64-setup-x.exe",        # 后缀不是数字
+                      "YunHaiCanvas_0.2.38_x64-setup(1).zip"):
             self.assertFalse(self.dc._is_dupe_name(name, other), other)
 
 

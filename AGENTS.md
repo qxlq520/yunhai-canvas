@@ -62,11 +62,11 @@
 
 ## 2. 命名规约（2026-11-13 定，优先级高于历史记录）
 
-**产品名只有一个：听音。** 只出现在每页 logo 旁的 `.brand-name` / `.h3-side-name`、启动横幅、
+**产品名只有一个：云海。** 只出现在每页 logo 旁的 `.brand-name` / `.h3-side-name`、启动横幅、
 OpenAPI 标题、README / NOTICE 的产品名位置。
 
 - 其余用户可见文案只用**功能名**：`分镜台`、`画布管理`、`AI 应用`、`模型应用`、`参数面板`、
-  `资产管理`、`插件管理`、`插件界面`、`工作流互通`。页面 `<title>` 只写功能名，不带「· 听音」后缀。
+  `资产管理`、`插件管理`、`插件界面`、`工作流互通`。页面 `<title>` 只写功能名，不带「· 云海」后缀。
 - 默认新建画布名统一 `画布`（`canvas-list.js` 两处、`h3-canvas.js` 一处、`routes_canvas.py` 一处）。
 - **侧栏品牌图形 16 页统一**，唯一来源是 `scripts/brand_icon_sync.py` 的 `BRAND_SVG`：改图改那里，
   再跑 `python scripts/brand_icon_sync.py`；`--check` 由
@@ -84,7 +84,7 @@ OpenAPI 标题、README / NOTICE 的产品名位置。
   `storyboard-channel-plugin`）、`sourceType='libtv'` / `node.libtv` / `__libtv` 协议字段。
   ~~导出元数据 `generator.app`、导出 zip 文件名前缀、`SIMPLE_HOME` 默认目录名与 `.env` 里的路径注释、
   `LICENSE` / `NOTICE` 的 `storyboard-canvas-lite contributors` 版权署名~~
-  （2026-11-30 用户拍板：这些都是自家服务，统一改成 `tingyin-canvas`，旧值只出现在
+  （2026-11-30 用户拍板：这些都是自家服务，统一改成 `yunhai-canvas`，旧值只出现在
   旧导出文件里，导入链不校验 `generator.app`，改了不破兼容）。
 - `AGENTS.md` 历史日志、`tests/功能测试报告.md` 里的旧名属**归档记录**，不追溯改写。
 
@@ -2461,7 +2461,51 @@ runnable 过滤 / refs 槽位展开与清槽 / 口型 drive 改写 / 固定模�
 - 面板显示的助手与请求实际发的必须是同一个：全局面板发消息要**点名面板里那个助手**
   （不带就会用服务端默认，表现是 400 `supported API model names are …`，见 §13.7）。
 
+### 19.2 技能自动调用：skill 从「配方文本」升级为可执行工具
+
+**做法**（`app/skill_executor.py`）：把两套技能统一成可执行单元，作为工具下发给模型，
+Agent 在对话中**自动决定调用哪个技能**，服务端执行后把结果回喂模型继续作答。
+
+- **三层来源**：内置 4 个（`image-gen` / `video-gen` / `canvas-read` / `prompt-expand`）+
+  `agent_pipelines` 技能库（含从外部 SKILL.md 导入的；`auto=true` 的才自动下发）。
+- **工具名安全化**：OpenAI function.name 只收 `[A-Za-z0-9_]`，技能 id 是
+  `skill.image-gen` 这种点号形状 → 下发时转成 `skill_image_gen`，执行前用
+  `resolve()` 映射回内部 id（`describe()` / `resolve()` 成对，别单边改）。
+- **prompt 类技能返回 guidance 而不是再调一次模型**：一次工具调用把完整配方
+  （最长 `MAX_PROMPT`）作为工具结果交给主模型，由主模型按配方产出；不在执行器里
+  嵌套 `chat_stream`（会递归触发工具循环、延迟翻倍）。
+- **生成类技能直接提交任务**：`image-gen` / `video-gen` 走 `tasks.submit`，返回 task_id；
+  `canvas-read` 直接读 `canvas_store`。缺参一律抛 `SkillError`，由路由转 400 /
+  框架回喂错误，不静默。
+- **两条入口**：聊天里走原生 function calling（`native_tools()` 合并
+  `canvas_tools + server_tools + skill_executor.describe()`）；文本协议回退里
+  `agent_protocol.tool_call_of` 放行 `skill.` / `skill_` 前缀（不存在的名字由
+  `resolve()` 在执行时报「没有这个技能」）。前端非对话场景可直调
+  `POST /api/agents/skill-call`，前端不改也能用。
+- **导入外部技能包**：`scripts/import_skill_packages.py --library <根目录> [--only id1,id2] [--auto id1] [--apply]`，
+  解析 SKILL.md frontmatter 后写进 `agent_pipelines`。`--auto` 里的技能标记 `auto=true`
+  （进模型工具清单，调用时整段返回配方）；其余只以「名字 + 一句说明」进 `context_doc`，
+  正文等用户点名（`routes_agent._with_named_skills`）或模型调用技能工具时再加载。
+  **别全量导入**：个人技能库动辄数百个 SKILL.md；即便只列名字，几百行也会挤占上下文。
+  库根目录必须由参数传入（R14：仓库里不许出现个人绝对路径）。
+- **`context_doc` 的取舍**：只有「挂到流程步骤上的技能」保留正文（截 `SKILL_IN_CONTEXT` =
+  700 字）；`auto` 与未挂载技能只列名字 + 说明。早期版本把未挂载技能正文也整段塞进系统提示，
+  技能一多上下文线性膨胀（`test_agent_pipelines` 用「只列名字」锁住这条）。
+- **查看清单**：`GET /api/agents/skills` 返回全部可选技能与 `auto` / `capability` / `source`，
+  支持 `q`（按 id/名字/说明过滤）与 `limit`；前端据此展示「助手可用技能」。
+- **前端挂载选择器**（`canvas-agent.js` 补丁层）：输入区「⚡ 技能」按钮开浮层，搜索 +
+  勾选（上限 `MAX_PIN = 3`，与后端 `wanted[:3]` 对齐），挂载的技能 chip 显示在输入框上方、
+  用户气泡顶部。发送时 `payload.skills` 带注册表 id（`skill.pipe-xxx`），
+  `_with_named_skills` 按 id 注入完整配方（标签「用户挂载」），文本点名走「用户点名」标签，
+  两条路径按 id 去重。**挂载持续附着**直到用户点 × 移除：技能是「本轮起的工作模式」，
+  不是「一次性标签」。选择器与 @ 引用浮层互斥（同锚一处，同时开会互相盖住）。
+- 用例：`tests/test_skill_executor.py`（注册表 / 函数名安全化 / guidance 语义 /
+  文本协议 / native_tools 合并 / skills 列表接口 / 点名注入 / 挂载 id 注入）、
+  `tests/test_agent_pipelines.py`（未挂载技能只列名字）、
+  `tests/test_e2e.py::c269_agent_skill_picker_wired_end_to_end`（前端接线 ↔ 后端契约对齐）。
+
 ## 20. 桌面壳（Tauri）
+
 
 ### 20.1 窗口大小：档位由用户定，默认只生效一次
 
@@ -2483,12 +2527,12 @@ runnable 过滤 / refs 槽位展开与清槽 / 口型 drive 改写 / 固定模�
 
 - `build_winexe.py` 的 `--skip-backend` 会直接复用 `desktop/src-tauri/resources/backend` 里**上一份**
   冻结产物。0.2.32 / 0.2.33 都是「只重打壳」发出去的，装完仍是 0.2.31 的后端，后端修复一条都没进包。
-- 判据只有一个：**`resources/backend/tingyin-canvas-backend.exe` 的 mtime 早于修复提交时间**
+- 判据只有一个：**`resources/backend/yunhai-canvas-backend.exe` 的 mtime 早于修复提交时间**
   就说明没带后端。别用安装包时间戳判断 —— NSIS 每打一次都是新的。
 - 顺序：升 `app/__init__.py` 版本 → 完整四步打包 → 冻结后端冒烟（临时 `SIMPLE_HOME` + 独立端口
   起 exe，真发一次请求）→ `dist_check.py --write --upload`。
 - 升级不许改安装路径与配置路径：`window-prefs.json` / `window-default.stamp` / 数据目录都按
-  同一个 `%APPDATA%\com.tingyin.canvas\` 与 `TingyinCanvasData` 认，卸载器只删用户勾了的那部分。
+  同一个 `%APPDATA%\com.yunhai.canvas\` 与 `YunHaiCanvasData` 认，卸载器只删用户勾了的那部分。
 
 ### 20.3 改窗口不许在 IPC 线程直接调窗口 API
 

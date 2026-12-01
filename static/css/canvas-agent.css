@@ -1016,6 +1016,76 @@ html[data-h3-theme="paper"] .ag-dock {
 .ag-mrow.is-on { background: color-mix(in srgb, var(--h3-accent, #6c95ff) 18%, transparent); }
 .ag-mrow.is-empty { color: var(--h3-text-3, #8b93a6); cursor: default; }
 
+/* ---- 技能选择器（⚡ 挂载）：复用 .ag-mrow 的行样式，多一个搜索框与勾选 ---- */
+.ag-skillbox {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(100% - 6px);
+  z-index: 7;
+  max-height: 280px;
+  overflow: auto;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--h3-line-2, rgba(255, 255, 255, .16));
+  background: var(--h3-panel, #15171d);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.ag-skill-search { padding: 4px 4px 6px; }
+.ag-skill-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--h3-line-2, rgba(255, 255, 255, .14));
+  background: var(--ag-surface, rgba(255, 255, 255, .05));
+  color: var(--h3-text, #e8eaf0);
+  font: inherit;
+  font-size: 12px;
+}
+.ag-srow .ag-skill-check {
+  flex: none;
+  width: 15px;
+  text-align: center;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--tone-ok, #35c98a);
+}
+.ag-skill-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 2px 2px; }
+.ag-skill-chips[hidden] { display: none; }
+.ag-skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: color-mix(in srgb, var(--h3-accent, #6c95ff) 16%, transparent);
+  color: var(--h3-text, #dfe4f0);
+}
+.ag-skill-chip b { font-weight: 600; }
+.ag-skill-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: .6;
+}
+.ag-skill-chip button:hover { opacity: 1; color: #f06a6a; }
+.ag-skill-chip.is-full { background: transparent; color: var(--h3-text-3, #8b93a6); padding-left: 2px; }
+.ag-msg-skills { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 4px; }
+.ag-msg-skill {
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone-info, #6c95ff) 18%, transparent);
+  color: var(--h3-text-2, #aab3c5);
+}
+
+
 /* ---- 工具卡片：收起是一行摘要，点开才看 JSON ---- */
 .ag-tool {
   margin-top: 7px;

@@ -74,6 +74,10 @@
        左栏按画布分组（画布 ≈ 项目），和 WorkBuddy 按项目分组是同一套信息结构。 */
     desk: false, threads: [], threadId: '', groups: [], railBusy: false,
     mention: { open: false, kind: 'node', query: '', index: 0, start: 0 },
+    /* 技能挂载：pinned = 本轮起持续附着的技能 id（选择器勾选），
+       skillBox = 选择器的开合 / 搜索 / 高亮；list 是 /api/agents/skills 的缓存。 */
+    pinned: [],
+    skillBox: { open: false, query: '', index: 0, rows: [], list: null, loading: false },
     busy: false, controller: null, runningMsg: null, aborted: false,
     configOpen: false, draft: null, selectedId: '', clearKey: false,
     /* 「设置 → 模型接入」的目录快照：只在打开配置弹窗时拉一次。
@@ -1987,6 +1991,13 @@
         + `<button class="ag-primary" data-ag="runall" data-mi="${index}">全部执行</button></div>`
       : '';
     const body = textOf(m);
+    /* 挂载的技能：在气泡顶部挂一排小徽标，翻记录时看得出「这句是带着哪些技能发的」 */
+    const skillTags = (m.role === 'user' && Array.isArray(m.skills) && m.skills.length)
+      ? '<div class="ag-msg-skills">' + m.skills.map((sid) => {
+          const hit = (state.skillBox.list || []).find((row) => row.id === sid);
+          return `<span class="ag-msg-skill">⚡ ${esc(hit ? hit.name : String(sid).replace(/^skill\./, ''))}</span>`;
+        }).join('') + '</div>'
+      : '';
     const actions = (body && !m.streaming)
       ? '<div class="ag-msg-actions">'
         + `<button class="ag-action" data-ag="copy" data-mi="${index}">复制</button>`
@@ -1997,6 +2008,7 @@
       : '';
     return `<div class="ag-msg ${m.role}" data-mid="${esc(m.id)}">`
       + `<div class="ag-who">${esc(who)}</div>${act}`
+      + skillTags
       + `<div class="ag-bubble"><div class="ag-bubble-text">${blocksHtml(m, index)}${caret}</div>`
       + foot + err + actions + '</div></div>';
   }
@@ -2281,7 +2293,8 @@
        影响下一句（用户可能正是改了问法来绕开它）。 */
     if (!options.internal) state.deadTools = {};
     state.messages.push({ id: uid(), role: 'user', kind: options.internal ? 'tool' : '',
-      blocks: [], content: options.internal ? `已执行 ${results.length} 步 · 结果已回传` : body });
+      blocks: [], content: options.internal ? `已执行 ${results.length} 步 · 结果已回传` : body,
+      skills: (!options.internal && state.pinned.length) ? state.pinned.slice() : undefined });
     const msg = { id: uid(), role: 'assistant', blocks: [], content: '',
       streaming: true, phase: 'connecting', active: 0, error: '' };
     state.messages.push(msg);
@@ -2301,6 +2314,7 @@
         .map((m) => ({ role: m.role, content: textOf(m) }));
       const payload = { agent_id: state.agentId, model: state.model,
         message: body, messages: history, tool_results: results,
+        skills: state.pinned.slice(),
         context: state.ctxOn ? buildContext() : '' };
       const res = await fetch(`${API}/agents/chat`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3437,6 +3451,7 @@
     const head = text.slice(0, caret);
     const hit = /(^|\s)([@/])([^\s@/]{0,24})$/.exec(head);
     if (!hit) { closeMention(); return; }
+    closeSkillBox();   // 两个浮层同锚一处，同时开会互相盖住
     state.mention.open = true;
     state.mention.kind = hit[2] === '@' ? 'node' : 'cmd';
     state.mention.query = hit[3];
@@ -3488,6 +3503,140 @@
     if (event.key === 'Enter' || event.key === 'Tab') {
       event.preventDefault();
       pickMention(state.mention.index);
+      return true;
+    }
+    return false;
+  }
+
+  /* ---- 技能选择器：挂载 = 本轮起持续附着，发送时随 payload.skills 带过去 ----
+     后端 _with_named_skills 收到 id 后把该技能的完整配方注入系统提示，
+     模型「按这份执行」。清单走 /api/agents/skills（含搜索），缓存一次即可。 */
+  const MAX_PIN = 3;   // 与后端 wanted[:3] 对齐：挂多了上下文会爆
+
+  async function loadSkills(force) {
+    const box = state.skillBox;
+    if (box.list && !force) return box.list;
+    if (box.loading) return box.list || [];
+    box.loading = true;
+    try {
+      const data = await apiJson(`${API}/agents/skills`);
+      box.list = Array.isArray(data.skills) ? data.skills : [];
+    } catch (err) {
+      box.list = [];
+    } finally {
+      box.loading = false;
+    }
+    return box.list;
+  }
+
+  function skillRows(query) {
+    const q = String(query || '').trim().toLowerCase();
+    const list = state.skillBox.list || [];
+    if (!q) return list;
+    return list.filter((row) => (
+      `${row.id} ${row.name} ${row.desc}`.toLowerCase().includes(q)));
+  }
+
+  function toggleSkill(id) {
+    if (!id) return;
+    const at = state.pinned.indexOf(id);
+    if (at >= 0) { state.pinned.splice(at, 1); return; }
+    if (state.pinned.length >= MAX_PIN) return;   // 满了不再加，chip 行会提示
+    state.pinned.push(id);
+  }
+
+  function openSkillBox() {
+    closeMention();   // 两个浮层同锚一处，同时开会互相盖住
+    state.skillBox.open = true;
+    state.skillBox.query = '';
+    state.skillBox.index = 0;
+    renderSkillBox();          // 先画缓存（秒开）
+    // 后台刷新：导入新技能后不必重开页面；落地时若还开着才重画
+    loadSkills(true).then(() => { if (state.skillBox.open) renderSkillBox(); });
+  }
+
+  function closeSkillBox() {
+    state.skillBox.open = false;
+    if (el.skillBox) el.skillBox.hidden = true;
+  }
+
+  function renderSkillBox() {
+    if (!el.skillBox) return;
+    if (!state.skillBox.open) { el.skillBox.hidden = true; return; }
+    /* 重画会重建搜索框：把焦点与光标位置带过去。
+       后台刷新（loadSkills 回来）正好落在用户打字的当口，
+       不还原的话输入框失焦、半截拼音丢字——用户看到的是「搜索框自己跳走」。 */
+    const prev = el.skillBox.querySelector('#agSkillQ');
+    const wasFocused = prev && document.activeElement === prev;
+    const caret = wasFocused ? (prev.selectionStart || 0) : 0;
+    const rows = skillRows(state.skillBox.query);
+    state.skillBox.rows = rows;
+    const head = '<div class="ag-skill-search"><input id="agSkillQ" type="text"'
+      + ` placeholder="搜索技能…" value="${esc(state.skillBox.query)}"></div>`;
+    if (state.skillBox.loading && !rows.length) {
+      el.skillBox.innerHTML = head + '<div class="ag-mrow is-empty">正在读取技能清单…</div>';
+    } else if (!rows.length) {
+      el.skillBox.innerHTML = head + '<div class="ag-mrow is-empty">没有匹配的技能</div>';
+    } else {
+      if (state.skillBox.index > rows.length - 1) state.skillBox.index = rows.length - 1;
+      el.skillBox.innerHTML = head + rows.map((row, i) => {
+        const on = state.pinned.includes(row.id);
+        return `<button type="button" class="ag-mrow ag-srow${i === state.skillBox.index ? ' is-on' : ''}"`
+          + ` data-ag="skill" data-sid="${esc(row.id)}">`
+          + `<em>${row.auto ? '自动' : '点名'}</em><span>${esc(row.name)}</span>`
+          + `<i class="ag-skill-check">${on ? '✓' : ''}</i></button>`;
+      }).join('');
+    }
+    el.skillBox.hidden = false;
+    const input = el.skillBox.querySelector('#agSkillQ');
+    if (!input) return;
+    input.addEventListener('input', () => {
+      state.skillBox.query = input.value;
+      state.skillBox.index = 0;
+      renderSkillBox();
+    });
+    /* 搜索框里的方向键 / Enter 是「选技能」，不是「发消息」——
+       这里不拦的话 Enter 会一路冒泡到面板，触发一次空发送。 */
+    input.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      if (event.key === 'Enter' && event.isComposing) return;
+      skillKey(event);
+    });
+    if (wasFocused) { input.focus(); input.setSelectionRange(caret, caret); }
+    else input.focus();
+  }
+
+  function renderSkillChips() {
+    if (!el.skillChips) return;
+    const list = state.skillBox.list || [];
+    const names = state.pinned.map((id) => {
+      const hit = list.find((row) => row.id === id);
+      return hit ? hit.name : id.replace(/^skill\./, '');
+    });
+    if (!names.length) { el.skillChips.hidden = true; el.skillChips.innerHTML = ''; return; }
+    el.skillChips.hidden = false;
+    el.skillChips.innerHTML = names.map((name, i) => (
+      `<span class="ag-skill-chip"><b>${esc(name)}</b>`
+      + `<button type="button" data-ag="unpin" data-sp="${i}" title="移除">×</button></span>`
+    )).join('') + (state.pinned.length >= MAX_PIN
+      ? '<span class="ag-skill-chip is-full">最多 ' + MAX_PIN + ' 个</span>' : '');
+  }
+
+  function skillKey(event) {
+    if (!state.skillBox.open) return false;
+    if (event.key === 'Escape') { event.preventDefault(); closeSkillBox(); return true; }
+    const rows = state.skillBox.rows || [];
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      state.skillBox.index = (state.skillBox.index + step + rows.length) % Math.max(1, rows.length);
+      renderSkillBox();
+      return true;
+    }
+    if ((event.key === 'Enter' || event.key === 'Tab') && rows.length) {
+      event.preventDefault();
+      const row = rows[state.skillBox.index];
+      if (row) { toggleSkill(row.id); renderSkillChips(); renderSkillBox(); }
       return true;
     }
     return false;
@@ -3614,19 +3763,23 @@
       + '<div class="ag-quick" id="agQuick"></div>'
       + '<div class="ag-msgs" id="agMsgs"></div>'
       + '<div class="ag-input"><div class="ag-mention" id="agMention" hidden></div>'
+      + '<div class="ag-skillbox" id="agSkillBox" hidden></div>'
       /* 助手 + 模型：都贴在输入框上方一行。换助手 = 换「谁在回答」，
          换模型 = 换「用哪个脑子」，都是发之前顺手改的事。 */
       + '<div class="ag-picks">'
       + '<select id="agAgentSel" class="ag-agent" title="切换助手（自动绑定本画布）"></select>'
       + '<select id="agModelSel" class="ag-model"'
       + ' title="模型：切换只影响下一轮，这段对话继续在"></select></div>'
+      + '<div class="ag-skill-chips" id="agSkillChips" hidden></div>'
       + '<textarea id="agText" rows="3" '
-      + 'placeholder="今天帮你做点什么？@ 引用节点，/ 调用指令"></textarea>'
+      + 'placeholder="今天帮你做点什么？@ 引用节点，/ 调用指令，⚡ 挂载技能"></textarea>'
       + '<div class="ag-actions">'
       + '<button class="ag-mini ag-tool" type="button" data-ag="trigger" data-trigger="@" '
       + 'title="引用画布里的节点">@ 引用</button>'
       + '<button class="ag-mini ag-tool" type="button" data-ag="trigger" data-trigger="/" '
       + 'title="用一条现成指令起头">/ 指令</button>'
+      + '<button class="ag-mini ag-tool" type="button" data-ag="skillbtn" '
+      + 'title="挂载技能：助手按技能配方执行">⚡ 技能</button>'
       + '<span class="ag-hint">Enter 发送 · Shift+Enter 换行</span>'
       + '<button class="ag-mini" data-ag="stop" hidden>停止</button>'
       + '<button class="ag-primary" data-ag="send">发送</button></div></div>'
@@ -3683,6 +3836,8 @@
     el.railList = dock.querySelector('#agRailList');
     el.railFoot = dock.querySelector('#agRailFoot');
     el.mention = dock.querySelector('#agMention');
+    el.skillBox = dock.querySelector('#agSkillBox');
+    el.skillChips = dock.querySelector('#agSkillChips');
     el.title = dock.querySelector('#agTitle');
     el.deskBtn = dock.querySelector('#agDeskBtn');
     el.collapseBtn = dock.querySelector('#agCollapseBtn');
@@ -3714,6 +3869,7 @@
       if (!hit) {
         /* 点空白处收起 @ / 指令选择器；点选择器本身和输入框不算「外面」 */
         if (!event.target.closest('#agMention, #agText')) closeMention();
+        if (!event.target.closest('#agSkillBox, #agText, [data-ag="skillbtn"]')) closeSkillBox();
         return;
       }
       const action = hit.dataset.ag;
@@ -3728,6 +3884,22 @@
       if (action === 'newthread') { await newThread(); return; }
       if (action === 'trigger') { insertTrigger(hit.dataset.trigger || '@'); return; }
       if (action === 'mention') { pickMention(Number(hit.dataset.mi)); return; }
+      if (action === 'skillbtn') {
+        if (state.skillBox.open) { closeSkillBox(); } else { openSkillBox(); }
+        return;
+      }
+      if (action === 'skill') {
+        toggleSkill(hit.dataset.sid || '');
+        renderSkillChips();
+        renderSkillBox();
+        return;
+      }
+      if (action === 'unpin') {
+        state.pinned.splice(Number(hit.dataset.sp), 1);
+        renderSkillChips();
+        renderSkillBox();
+        return;
+      }
       if (action === 'openthread') {
         await openThread(hit.dataset.cid, hit.dataset.aid, hit.dataset.tid);
         return;
@@ -3809,6 +3981,9 @@
     }, 160));
     el.text.addEventListener('keydown', (event) => {
       if (mentionKey(event)) return;
+      if (state.skillBox.open && event.key === 'Escape') {
+        event.preventDefault(); closeSkillBox(); return;
+      }
       if (event.key === 'Enter' && !event.shiftKey) {
         /* 中文输入法合成中按 Enter 是「选词」，不是「发送」。
            少这一条，打「yuyejie」会直接把半截拼音发出去。 */

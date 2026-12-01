@@ -32,6 +32,8 @@ from .. import agent_server_tools as server_tools
 from .. import agent_store
 from .. import domains as domains_mod
 from .. import provider_store
+from .. import skill_executor
+from ..skill_executor import SkillError
 
 CONNECT_TIMEOUT = 10.0
 READ_TIMEOUT = 120.0
@@ -397,9 +399,11 @@ def _detach_media(messages: list[dict[str, Any]], note: str) -> None:
 def native_tools(agent: dict[str, Any]) -> list[dict[str, Any]]:
     """本次会话要下发的工具（agent 配了 native_tools=false 可整体关闭）。
 
-    两条腿合在一张清单里（2026-11-23）：
+    三条腿合在一张清单里（2026-11-23 原生 function calling；skill 于本版新增）：
       * **画布工具**（`agent_canvas_tools`）——执行在浏览器，服务端只转 step；
-      * **服务端工具**（`agent_server_tools`）——任务中心 / 模型目录 / 生成提交。
+      * **服务端工具**（`agent_server_tools`）——任务中心 / 模型目录 / 生成提交；
+      * **技能工具**（`skill_executor`）——Agent 自动调用技能完成图片/视频生成、
+        画布读取、提示词扩写等任务，执行在服务端，结果回喂模型。
 
     只下发服务端那 6 个正是「画布动不了」的根因：模型在提示词里找不到画布
     工具的入口，就自己编了个 `agent-tool`，然后每次都被白名单拒掉。
@@ -407,7 +411,12 @@ def native_tools(agent: dict[str, Any]) -> list[dict[str, Any]]:
     if agent.get("native_tools") is False:
         return []
     write_allowed = bool((agent.get("capabilities") or {}).get("write"))
-    return canvas_tools.available(agent) + server_tools.available(write_allowed)
+    tools = canvas_tools.available(agent) + server_tools.available(write_allowed)
+    try:
+        tools += skill_executor.describe()
+    except Exception as exc:  # noqa: BLE001 - 技能表坏不该挡住整条对话
+        diag.note("openai_http.native_tools", exc)
+    return tools
 
 
 def _call_of(slot: dict[str, str]) -> tuple[str, dict[str, Any]]:
@@ -508,6 +517,13 @@ def _tool_events(name: str, args: dict, ok: bool, summary: str) -> list[str]:
     浏览器的待执行队列——否则会在前端再跑一遍这些工具（前端根本没有实现）。
     """
     label = proto.LABELS.get(name, name)
+    if str(name).startswith(("skill_", "skill.")):
+        try:
+            skill = skill_executor.get(name)
+            if skill and skill.get("name"):
+                label = str(skill["name"])
+        except Exception:  # noqa: BLE001 - 标签缺失不该拖垮事件流
+            pass
     card = {"tool": name, "label": label, "brief": summary, "args": args}
     return [proto.embed_event({"type": "step", **card}),
             proto.embed_event({"type": "step_done", **card,
@@ -782,6 +798,31 @@ async def chat_stream(agent: dict[str, Any], message: str,
                         canvas_frames.append(proto.embed_event({
                             "type": "step", "tool": name, "label": proto.label_of(name),
                             "brief": proto.brief_of(name, args), "args": args}))
+                        continue
+
+                    # --- 技能自动调用（skill_ 或 skill. 开头）：服务端执行，结果回喂模型 ---
+                    if str(name).startswith(("skill_", skill_executor.SKILL_PREFIX)):
+                        try:
+                            skill_result = await skill_executor.execute(
+                                name, args, agent, canvas_id)
+                            ok = bool(skill_result.get("ok"))
+                            for frame in _tool_events(name, args, ok,
+                                                      str(skill_result.get("summary") or "")):
+                                yield frame
+                            messages.append({"role": "tool",
+                                             "tool_call_id": slot["id"] or f"call_{i}",
+                                             "content": json.dumps(
+                                                 skill_result.get("data")
+                                                 if ok else {"error": skill_result.get("summary")},
+                                                 ensure_ascii=False, default=str)[:4000]})
+                        except SkillError as exc:
+                            for frame in _tool_events(name, args, False, str(exc)):
+                                yield frame
+                            messages.append({"role": "tool",
+                                             "tool_call_id": slot["id"] or f"call_{i}",
+                                             "content": json.dumps(
+                                                 {"error": str(exc)},
+                                                 ensure_ascii=False)[:4000]})
                         continue
 
                     has_server_call = True

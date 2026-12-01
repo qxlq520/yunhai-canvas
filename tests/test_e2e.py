@@ -4357,6 +4357,35 @@ def c128_agent_chat_interaction_contract():
     assert "el.quick.hidden = state.messages.length > 0" in js
     assert "@media (max-height: 680px)" in css
 
+
+@case
+def c269_agent_skill_picker_wired_end_to_end():
+    """画布助手的技能挂载选择器：前端接线与后端契约必须一起锁。
+
+    用户口径「通过前端和 Agent 对话，Agent 自动调用技能」。链路：
+    ⚡ 按钮 → 选择器（搜索 / 勾选，上限 3）→ payload.skills →
+    `_with_named_skills` 注入完整配方（标签「用户挂载」）。
+    任何一环断了，「选了技能但模型没拿到配方」都只能靠肉眼发现——这里钉死。
+    """
+    js = (ROOT / "static/js/canvas-agent.js").read_text(encoding="utf-8")
+    css = (ROOT / "static/css/canvas-agent.css").read_text(encoding="utf-8")
+    py = (ROOT / "app/routes_agent.py").read_text(encoding="utf-8")
+    # 前端：入口 / 浮层 / chip 行 / 发送带 skills / 消息徽标
+    for token in ('data-ag="skillbtn"', 'id="agSkillBox"', 'id="agSkillChips"',
+                  "function openSkillBox", "function renderSkillBox",
+                  "function toggleSkill", "skills: state.pinned.slice()",
+                  "m.skills", "ag-msg-skills", "MAX_PIN"):
+        assert token in js, "技能选择器缺前端接线 " + token
+    # 上限与后端 wanted[:3] 对齐；挂载持续附着（发送不清空 pinned 是刻意的）
+    assert "const MAX_PIN = 3" in js
+    assert "state.pinned = []" not in js, "pinned 不该被某条路径悄悄清空"
+    for token in (".ag-skillbox", ".ag-skill-search", ".ag-skill-chip", ".ag-msg-skill"):
+        assert token in css, "技能选择器缺样式 " + token
+    # 后端：chat 收 skills 并注入；清单接口支持搜索
+    assert 'payload.get("skills")' in py, "chat 没把挂载技能传给注入函数"
+    assert "用户挂载" in py and "用户点名" in py
+    assert "def list_skills(q: str" in py, "技能清单接口缺搜索参数"
+
 @case
 def c74_workflow_import_ux_and_param_entry():
     """导入体验的三处闭环 + dock 参数入口。
@@ -7899,7 +7928,7 @@ def c124_license_layering_locked():
     assert "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION" in lic, \
         "LICENSE 不是 Apache 2.0 全文（不要只放摘要）"
     assert "MIT License" not in lic, "LICENSE 里混进了 MIT"
-    assert re.search(r"Copyright 2026 沈听音 \(tingyin-canvas contributors\)", lic), "附录版权行没填"
+    assert re.search(r"Copyright 2026 沈听音 \(yunhai-canvas contributors\)", lic), "附录版权行没填"
 
     ex = (ROOT / "examples" / "LICENSE").read_text(encoding="utf-8")
     assert ex.startswith("MIT License"), "examples/ 必须有一份 MIT 全文"
@@ -14202,11 +14231,11 @@ def c228_side_dropdown_collapsed_by_default():
     hidden = re.search(r"#h3app\.side-drop \.h3-side-nodes[^}]*display:none", src)
     assert hidden is None, "节点列表被隐藏了，违反「默认显示节点信息」"
     assert "max-height:none" in src, "节点区没放开高度，占不满侧栏"
-    # logo 旁要有「听音」汉字：基线 .h3-side-name 就是它，不能再被 hide 组吃掉
+    # logo 旁要有「云海」汉字：基线 .h3-side-name 就是它，不能再被 hide 组吃掉
     assert re.search(r"#h3app\.side-drop \.h3-side-name\{[^}]*display:block", src), \
-        "logo 旁的「听音」字标没显示"
+        "logo 旁的「云海」字标没显示"
     assert not re.search(r"\.h3-side-name,\s*'#h3app\.side-drop \.h3-side-scroll", src), \
-        "「听音」还被列进 display:none 组"
+        "「云海」还被列进 display:none 组"
     # 折叠 / 当前 tab 要落 localStorage，刷新后保持
     assert "h3.sidePanel" in src and "readState()" in src and "saveState(" in src, \
         "侧栏状态没落盘，刷新就丢"
@@ -14364,7 +14393,7 @@ def c228_side_dropdown_collapsed_by_default():
     assert.strictEqual(b.crumb.textContent, '资产库', '刷新后面包屑没跟上资产 tab');
     assert.ok(b.loads()>=1, '刷新直接落在资产 tab 时该主动拉一次数据');
 
-    console.log('libtv 式资源面板 + 听音字标 + tab/面包屑同步 + 状态保持 OK');
+    console.log('libtv 式资源面板 + 云海字标 + tab/面包屑同步 + 状态保持 OK');
     """
     proc = subprocess.run(
         ["node", "-e", script, str(ROOT / "static/js/canvas-side-dropdown.js")],
